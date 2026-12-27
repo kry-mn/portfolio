@@ -21,6 +21,15 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css?v=28" />
 
+  <script>
+    /* Opened on a link like kunsharyaman.com/#projects: keep Home from flashing before the page routes itself.
+       The page script removes this class once it has shown the right section; the timer is only a safety net. */
+    if (/^#\/?(reel|about|resume|contact|projects?|portfolio|blogs?)(\/|$)/i.test(location.hash)) {
+      document.documentElement.className += ' deep-link';
+      setTimeout(function () { document.documentElement.classList.remove('deep-link'); }, 4000);
+    }
+  </script>
+
   <style>
     @font-face {
       font-family: 'Ranade';
@@ -42,13 +51,15 @@
       --c-ui: #0c7815; /* vibrant green — active state accent */
     }
 
-    /* ── BG VIDEO ── */
-    #p-bg {
+    /* ── BG VIDEO ── two copies of the same clip (see "BG video" in the script): #p-bg-b sits on top of #p-bg
+       and fades in or out to hand the loop over from one copy to the other */
+    #p-bg, #p-bg-b {
       position: fixed; inset: 0;
       width: 100%; height: 100%; object-fit: cover; z-index: 0;
       filter: blur(14px) brightness(0.45);
       transform: scale(1.08);
     }
+    #p-bg-b { opacity: 0; transition: opacity 1.5s ease; }
 
     /* Subtle dark vignette — no color cast on home */
     #p-tint {
@@ -107,6 +118,7 @@
       pointer-events: none; transition: opacity .3s;
     }
     #p-home-view.hidden { opacity: 0; pointer-events: none; }
+    html.deep-link #p-home-view { opacity: 0; pointer-events: none; transition: none; }   /* see the <head> script */
 
     .p-home-glass {
       display: flex; flex-direction: column; align-items: center;
@@ -970,6 +982,9 @@
   <video id="p-bg" autoplay muted loop playsinline preload="auto">
     <source src="assets/bg_01.mp4" type="video/mp4" />
   </video>
+  <video id="p-bg-b" muted loop playsinline preload="none">
+    <source src="assets/bg_01.mp4" type="video/mp4" />
+  </video>
   <div id="p-tint"></div>
 
   <!-- Home -->
@@ -1125,10 +1140,84 @@
     /* ── Settings ── */
     var HOME_AUTO_MS = 3000;   /* how long Home shows on arrival before it flows into the demo reel by itself. 0 = never auto-advance (scroll / click only) */
 
-    /* BG video */
-    var bg = document.getElementById('p-bg');
-    bg.playbackRate = 0.75;
-    bg.play().catch(function () {});
+    /* BG video. Two copies of the same clip hand over to each other, so the loop never hitches or freezes
+       (the loop fix from the Win98 page's desktop.js, adapted): just before the clip ends, the second copy starts
+       from frame 0 and fades in on top; next lap the first copy starts underneath and the second fades out.
+       A heartbeat restarts the video if the browser ever pauses or stalls it, it re-checks when the tab comes
+       back and on the first tap/click (phones can hold autoplay back until then). If the other copy isn't ready
+       in time, the clip just loops on its own, so something is always moving. */
+    var BG_RATE = 0.75, BG_FADE_MS = 1500, BG_LEAD_S = 2;
+    var bgA = document.getElementById('p-bg'), bgB = document.getElementById('p-bg-b');
+    var bgNow = bgA, bgFading = false, bgHold = false, bgLast = -1, bgStuck = 0, bgWarmed = false;
+    bgA.defaultPlaybackRate = bgB.defaultPlaybackRate = BG_RATE;
+    bgA.playbackRate = bgB.playbackRate = BG_RATE;
+
+    function bgPlay(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); return p; }
+    function bgSync() { bgA.style.visibility = (bgNow === bgB) ? 'hidden' : ''; }   /* while B is showing it covers A: don't draw A */
+
+    function bgHandOver() {
+      if (bgFading) return;
+      var out = bgNow, inc = (out === bgA) ? bgB : bgA, settled = false;
+      bgFading = true; bgLast = -1; bgStuck = 0;
+      bgA.style.visibility = '';
+      try { inc.currentTime = 0; } catch (e) {}
+      function giveUp() {                       /* the other copy wasn't ready: leave this one looping on its own */
+        if (settled) return; settled = true;
+        try { inc.pause(); } catch (e) {}
+        bgFading = false; bgHold = true; bgSync();
+      }
+      function go() {                           /* the other copy is playing: B is the top layer, so fading it in or out reveals the other one */
+        if (settled) return; settled = true;
+        bgB.style.opacity = (inc === bgB) ? '1' : '0';
+        setTimeout(function () {
+          try { out.pause(); out.currentTime = 0; } catch (e) {}
+          bgNow = inc; bgFading = false; bgSync();
+        }, BG_FADE_MS + 150);
+      }
+      var p = bgPlay(inc);
+      if (p && p.then) p.then(go, giveUp); else go();
+      setTimeout(giveUp, 1500);
+    }
+
+    function bgNearEnd() {
+      var v = bgNow;
+      if (bgFading || document.hidden || !(v.duration > BG_LEAD_S * 2)) return;
+      var left = v.duration - v.currentTime;
+      if (bgHold) { if (left > BG_LEAD_S + 1) bgHold = false; return; }     /* gave up this lap: try again next lap */
+      if (left <= BG_LEAD_S) bgHandOver();
+    }
+
+    function bgBeat() {
+      if (bgFading || document.hidden) return;
+      var v = bgNow;
+      if (v.paused || v.ended) { bgPlay(v); return; }
+      bgNearEnd();
+      if (v.currentTime === bgLast && v.currentTime > 0) {                  /* "playing" but not moving: nudge the decoder */
+        if (++bgStuck >= 2) { bgStuck = 0; try { v.currentTime += 0.001; } catch (e) {} bgPlay(v); }
+      } else { bgStuck = 0; }
+      bgLast = v.currentTime;
+    }
+
+    /* fetch the second copy once the first has what it needs, so the first hand-over is instant */
+    function bgWarm() {
+      if (bgWarmed) return;
+      bgWarmed = true;
+      setTimeout(function () {
+        if (bgB.readyState === 0 && !bgFading && bgNow === bgA) { bgB.preload = 'auto'; bgB.load(); }
+      }, 1000);
+    }
+    bgA.addEventListener('canplaythrough', bgWarm);
+    if (bgA.readyState >= 4) bgWarm();
+
+    bgA.addEventListener('timeupdate', bgNearEnd);
+    bgB.addEventListener('timeupdate', bgNearEnd);
+    setInterval(bgBeat, 800);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) bgBeat(); });
+    window.addEventListener('focus', bgBeat);
+    ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (ev) {
+      window.addEventListener(ev, function () { if (bgNow.paused && !bgFading) bgPlay(bgNow); }, { passive: true });
+    });
+    bgPlay(bgA);
 
     /* Clock */
     function tick() {
@@ -1223,10 +1312,7 @@
         var _ab = document.getElementById('p-sec-about');
         if (_ab) _ab.scrollTop = 0;
       }
-      if (cur >= 0 && SEC[cur] === 'reel' && sec !== 'reel') {
-        var _rf = document.getElementById('p-reel-iframe');
-        if (_rf) _rf.src = '';
-      }
+      if (cur >= 0 && SEC[cur] === 'reel' && sec !== 'reel') setReel(false);
 
       var el = document.getElementById('p-sec-' + sec);
       allS.forEach(function (s) { s.classList.remove('active'); });
@@ -1240,13 +1326,9 @@
 
       homeView.classList.add('hidden');
 
-      if (sec === 'reel') {
-        var rf = document.getElementById('p-reel-iframe');
-        if (!rf.src || rf.src === window.location.href) {
-          rf.src = 'https://player.vimeo.com/video/1226987086?autoplay=1&muted=1';
-        }
-      }
+      if (sec === 'reel') setReel(true);
       cur = ni;
+      syncUrl();
     }
 
     function goHome() {
@@ -1255,10 +1337,10 @@
       allT.forEach(function (t) { t.classList.remove('active'); t.style.fontWeight = ''; });
       homeBtn.classList.add('active'); homeBtn.style.fontWeight = '700';
       homeView.classList.remove('hidden');
-      var _rf = document.getElementById('p-reel-iframe');
-      if (_rf) _rf.src = '';
+      setReel(false);
       closeProjDetail(); closeBlogDetail();
       cur = -1;
+      syncUrl();
     }
 
     document.getElementById('p-nav').addEventListener('click', function (e) {
@@ -1289,7 +1371,9 @@
       }
       reelCta.style.setProperty('--auto-ms', HOME_AUTO_MS + 'ms');
       reelCta.classList.add('counting');
-      homeTimer = setTimeout(function () { if (homeAuto && cur === -1) show('reel'); }, HOME_AUTO_MS);
+      homeTimer = setTimeout(function () {
+        if (homeAuto && cur === -1) { nextMode = 'replace'; show('reel'); }   /* by itself, not a choice: no Back-button stop on the title card */
+      }, HOME_AUTO_MS);
     }
     if (document.readyState === 'complete') startHomeAuto();
     else window.addEventListener('load', startHomeAuto);
@@ -1404,8 +1488,10 @@
           detail.classList.add('open');
           detail.scrollTop = 0;
           setContent(proj);
+          syncUrl('push');
           return;
         }
+        syncUrl('replace');     /* Prev/Next swaps the page in place: one Back press still returns to the list */
 
         // Navigating between projects: swipe left col, fade right col
         var outClass = dir === 'prev' ? 'det-out-right' : 'det-out-left';
@@ -1455,7 +1541,7 @@
         if (curProjIdx < sorted.length - 1) openProject(curProjIdx + 1, 'next');
       });
 
-      document.getElementById('p-back').addEventListener('click', closeProjDetail);
+      document.getElementById('p-back').addEventListener('click', function () { closeVia('projects', closeProjDetail); });
 
       window._pSorted = sorted;
       window._pOpenProject = openProject;
@@ -1678,8 +1764,10 @@
           if (!bdEl.classList.contains('open')) {     /* first open: just slide in */
             renderBlog(b);
             bdEl.classList.add('open');
+            syncUrl('push');
             return;
           }
+          syncUrl('replace');
           /* switching posts: same swipe (left col) + fade (right col) as the project pages */
           var outClass = dir === 'prev' ? 'det-out-right' : 'det-out-left';
           var inClass  = dir === 'prev' ? 'det-in-left'  : 'det-in-right';
@@ -1697,7 +1785,7 @@
 
         bdPrev.addEventListener('click', function () { if (curBlogIdx > 0) openBlog(curBlogIdx - 1, 'prev'); });
         bdNext.addEventListener('click', function () { if (curBlogIdx < BLOGS.length - 1) openBlog(curBlogIdx + 1, 'next'); });
-        document.getElementById('p-bd-back').addEventListener('click', closeBlogDetail);
+        document.getElementById('p-bd-back').addEventListener('click', function () { closeVia('blogs', closeBlogDetail); });
         bdTop.addEventListener('click', function () {
           if (pinStop) pinStop();                  /* don't let a late-loading video pull the page back down */
           spyLock = Date.now() + 800;
@@ -1705,6 +1793,7 @@
           sc().scrollTo({ top: 0, behavior: 'smooth' });
         });
         window._bOpenBlog = openBlog;
+        window._bGoUpdate = goUpdate;
         window._bCurBlog  = function () { return curBlogIdx; };
 
         /* ── List ── */
@@ -1979,6 +2068,150 @@
       }, { passive: true });
     }());
 
+    /* ── Links ──
+       Every page has its own address, the same ones the Win98 version used, so links people already have still work:
+         kunsharyaman.com/#reel  #projects  #project/<name>  #blogs  #blogs/<post>  #blogs/<post>/<update>  #about
+       Home is the plain address. Opening a page adds a Back-button stop. Prev/Next, and the Home → reel hand-over that
+       happens by itself, swap the current stop instead, so one Back press returns to where you came from
+       (on a phone, the Back gesture closes an open project or post). */
+    var route = 'home', applying = false, nextMode = 'push', BASE_TITLE = document.title;
+    var DOC_ID = Math.random().toString(36).slice(2);          /* tells this page load's history entries from ones left by an earlier load (after a refresh) */
+    var REEL_URL = 'https://player.vimeo.com/video/1226987086?autoplay=1&muted=1';
+    var PAGE_NAMES = { reel: 'Demo Reel', projects: 'Projects', blogs: 'Blogs', about: 'About' };
+
+    function slugify(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+    function blogSlug(b) { return b.id || slugify(b.title); }
+
+    /* The reel's iframe is swapped for a fresh one instead of being re-pointed: changing the src of an iframe that
+       has already loaded adds its own entry to the browser's Back history, i.e. silent extra stops between the real ones. */
+    function setReel(on) {
+      var old = document.getElementById('p-reel-iframe');
+      if (!old || on === !!old.getAttribute('src')) return;
+      var f = old.cloneNode(false);
+      f.removeAttribute('src');
+      if (on) f.setAttribute('src', REEL_URL);
+      old.parentNode.replaceChild(f, old);
+    }
+
+    /* which address the page is on right now, worked out from what is showing */
+    function routeNow() {
+      if (cur < 0) return 'home';
+      var sec = SEC[cur];
+      if (sec === 'portfolio') {
+        if (document.getElementById('p-proj-detail').classList.contains('open') && sorted && sorted[curProjIdx])
+          return 'project/' + slugify(sorted[curProjIdx].title);
+        return 'projects';
+      }
+      if (sec === 'blogs') {
+        if (document.getElementById('p-blog-detail').classList.contains('open') && typeof BLOGS !== 'undefined' && BLOGS[curBlogIdx])
+          return 'blogs/' + blogSlug(BLOGS[curBlogIdx]);
+        return 'blogs';
+      }
+      return sec;                                    /* 'reel' | 'about' */
+    }
+
+    function titleFor(r) {
+      var name = PAGE_NAMES[r];
+      if (r.indexOf('project/') === 0 && sorted && sorted[curProjIdx]) name = sorted[curProjIdx].title;
+      else if (r.indexOf('blogs/') === 0 && typeof BLOGS !== 'undefined' && BLOGS[curBlogIdx]) name = BLOGS[curBlogIdx].title;
+      return name ? name + ' — Kunsh Aryaman' : BASE_TITLE;
+    }
+
+    /* Called after every change of page. 'push' adds a Back-button stop, 'replace' swaps the current one. */
+    function syncUrl(mode) {
+      var r = routeNow(), m = mode || nextMode;
+      nextMode = 'push';
+      if (r === route) return;
+      var prev = route;
+      route = r;
+      document.title = titleFor(r);
+      if (applying) return;                          /* the address already says this (Back/Forward, a typed or shared link) */
+      var url = location.pathname + location.search + (r === 'home' ? '' : '#' + r);
+      var st = { ka: 1, doc: DOC_ID, route: r, from: m === 'replace' ? ((history.state && history.state.from) || null) : prev };
+      try { if (m === 'replace') history.replaceState(st, '', url); else history.pushState(st, '', url); } catch (e) {}
+    }
+
+    /* '#project/afterburn' → { sec: 'portfolio', id: 'afterburn' }; null = not one of ours (leave the page alone) */
+    function parseHash() {
+      var h = location.hash.replace(/^#\/?/, '');
+      try { h = decodeURIComponent(h); } catch (e) {}
+      var p = h.replace(/\/+$/, '').toLowerCase().split('/'), s = p[0];
+      if (!s || s === 'home') return { sec: 'home' };
+      if (s === 'reel') return { sec: 'reel' };
+      if (s === 'about' || s === 'resume' || s === 'contact') return { sec: 'about' };
+      if (s === 'projects' || s === 'portfolio' || s === 'project') return { sec: 'portfolio', id: p[1] || '' };
+      if (s === 'blogs' || s === 'blog') return { sec: 'blogs', id: p[1] || '', upd: p[2] || '' };
+      return null;
+    }
+    function projBySlug(id) {
+      for (var i = 0; sorted && i < sorted.length; i++) if (slugify(sorted[i].title) === id) return i;
+      return -1;
+    }
+    function blogBySlug(id) {
+      if (typeof BLOGS === 'undefined') return -1;
+      for (var i = 0; i < BLOGS.length; i++) if (blogSlug(BLOGS[i]).toLowerCase() === id || slugify(BLOGS[i].title) === id) return i;
+      return -1;
+    }
+    function updBySlug(b, id) {
+      var u = b.updates || [];
+      for (var i = 0; i < u.length; i++) if (slugify(u[i].label) === id) return i;
+      return -1;
+    }
+
+    /* Show whatever the address says, without adding history of our own. tidy = also rewrite the address to its
+       standard form (#portfolio → #projects, #resume → #about, #home → plain). */
+    function applyRoute(t, tidy) {
+      applying = true;
+      try {
+        if (t.sec === 'home') {
+          if (cur !== -1) goHome();
+        } else {
+          if (SEC[cur] !== t.sec) show(t.sec);
+          if (t.sec === 'portfolio') {
+            var pi = t.id ? projBySlug(t.id) : -1;
+            var pOpen = document.getElementById('p-proj-detail').classList.contains('open');
+            if (pi >= 0 && window._pOpenProject) { if (!pOpen || curProjIdx !== pi) window._pOpenProject(pi); }
+            else if (pOpen) closeProjDetail();
+          } else if (t.sec === 'blogs') {
+            var bi = t.id ? blogBySlug(t.id) : -1;
+            var bOpen = document.getElementById('p-blog-detail').classList.contains('open');
+            if (bi >= 0 && window._bOpenBlog) {
+              if (!bOpen || curBlogIdx !== bi) window._bOpenBlog(bi);
+              var ui = t.upd ? updBySlug(BLOGS[bi], t.upd) : -1;
+              if (ui >= 0) setTimeout(function () { window._bGoUpdate(ui); }, 500);
+            } else if (bOpen) closeBlogDetail();
+          }
+        }
+        syncUrl();
+      } finally { applying = false; }
+      if (tidy) {
+        var want = route === 'home' ? '' : '#' + route;
+        if (location.hash !== want) { try { history.replaceState(history.state, '', location.pathname + location.search + want); } catch (e) {} }
+      }
+    }
+
+    /* A page's own "← Back" button. The page closes right away (video stops at once). If the page it came from is right
+       behind us in the history, the address steps back to it too, so the browser's Back and Forward stay in step with the
+       buttons (once, even if the button is tapped twice). If it was opened straight from a link, or the page has been
+       refreshed since (stepping back would then reload the whole site), the address is swapped in place instead. */
+    var backPending = false;
+    function closeVia(parent, closeFn) {
+      closeFn();
+      var st = history.state;
+      if (st && st.ka && st.doc === DOC_ID && st.from === parent) {
+        if (backPending) return;
+        backPending = true;
+        history.back();
+        setTimeout(function () { backPending = false; if (route !== routeNow()) syncUrl('replace'); }, 400);   /* the browser didn't move: swap in place */
+      } else {
+        syncUrl('replace');
+      }
+    }
+
+    function onNav() { var t = parseHash(); if (t) applyRoute(t, false); }
+    window.addEventListener('popstate', onNav);
+    window.addEventListener('hashchange', onNav);
+
     /* ── Custom cursor ── */
     (function () {
       var mx = 0, my = 0, rx = 0, ry = 0, curMode = 'off';
@@ -2029,6 +2262,12 @@
       }
       setMode('dot');
     }());
+
+    /* Opened on a link (#projects, #project/cold-case …)? Go straight there. Runs last, once everything above exists. */
+    try { history.scrollRestoration = 'manual'; } catch (e) {}
+    var startRoute = location.hash ? parseHash() : null;
+    if (startRoute) applyRoute(startRoute, true);
+    document.documentElement.classList.remove('deep-link');
 
   }());
   </script>
