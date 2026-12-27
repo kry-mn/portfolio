@@ -292,6 +292,14 @@
     });
   });
 
+  // Preload project thumbnails on first hover of the Projects icon
+  const projIcon = document.querySelector('.d-icon[data-win="projects"]');
+  if (projIcon && typeof PROJECTS !== 'undefined') {
+    projIcon.addEventListener('mouseenter', () => {
+      PROJECTS.forEach(p => { if (p.thumbnail) { new Image().src = p.thumbnail; } });
+    }, { once: true });
+  }
+
   // Deselect icons when clicking empty desktop
   document.getElementById('desktop')?.addEventListener('click', e => {
     if (!e.target.closest('.d-icon') && !e.target.closest('.os-window')) {
