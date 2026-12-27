@@ -18,11 +18,11 @@
 const ABOUT = {
 
   name:     "Kunsh Aryaman",
-  role:     "FX Artist",
+  role:     "FX Generalist",
   location: "Bangalore, India",
   photo:    "assets/ES_Headshot_Kunsh_cropped.jpg",
 
-  intro: "I'm <strong>Kunsh Aryaman</strong>, an FX Artist.",
+  intro: "I'm <strong>Kunsh Aryaman</strong>, an FX Generalist.",
 
   bio: [
     "I'm from Bangalore, India. Currently, I'm a senior BFA student studying at SCAD for Visual Effects. I love working with textures, particle systems, simulations, and procedural workflows.",

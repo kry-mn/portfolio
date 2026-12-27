@@ -33,7 +33,7 @@ const PROJECTS = [
     hoverColor: "rgb(215, 55, 40)",
     duration: "5 weeks",
     videoFile: "assets/projects/afterburn/afterburn_final.mp4",
-    blurb: "My VFX-428 class final project of a car drifting in a parking lot, rendered through Houdini and Blender.",
+    blurb: "A night-time car burnout sequence combining vehicle animation with pyro and tire-smoke simulation, composited across Houdini, Blender, and After Effects. Final project for VFX-428.",
     content: [
       {
         type: "intro",
@@ -68,7 +68,7 @@ const PROJECTS = [
     duration: "3 weeks",
     videoFile: "assets/projects/underwater_foliage/kelp_final.mp4",
     video: "",
-    blurb: "Underwater kelp forest brought to life through vellum cloth simulation, capturing the natural sway and drift of fronds suspended in current.",
+    blurb: "An underwater kelp forest animated through vellum cloth simulation in Houdini, exploring the organic layered motion of fronds suspended in current — rendered in Karma, textured in Substance Designer.",
     content: [
       {
         type: "intro", value: "This project explores natural underwater motion through a cloth simulation of a kelp forest, focusing on how fronds move and interact when suspended in current."
@@ -96,7 +96,7 @@ const PROJECTS = [
     thumbOrigin: "30% 55%",
     duration: "1 week",
     videoFile: "assets/projects/bone_dissolve/bonedissolve_vid.mp4",
-    blurb: "Skeletal arm disintegration built in Houdini, using attribute-transfer-driven dissolve and age-based MaterialX emission rendered in Karma.",
+    blurb: "A skeletal arm disintegration driven by attribute-transfer to control the dissolve front, with age-based MaterialX emission lighting the breaking edges as the geometry collapses — rendered in Karma.",
     content: [
       {
         type: "intro",
@@ -129,7 +129,7 @@ const PROJECTS = [
     duration: "6 weeks",
     videoFile: "assets/projects/coldcase/coldcase_video.mp4",
     video: "",
-    blurb: "In the quiet shadows of Upper Nyack, New York, a late-night stop at a desolate gas station becomes an unspoken mystery...",
+    blurb: "An animated mystery short developed in Unreal Engine 5 over a six-week sprint. Set at a desolate Upper Nyack gas station, the film follows a traveler whose routine stop unravels into something stranger when the store's cold storage claims him.",
     content: [
       {
         type: "intro",
@@ -162,7 +162,7 @@ const PROJECTS = [
     duration: "2 weeks",
     videoFile: "assets/projects/unfurl/unfurl_v2.mp4",
     video: "",
-    blurb: "A timelapse of life taking root — flowers blooming, moss creeping, and time unfolding through Blender's geometry nodes.",
+    blurb: "A slow-motion growth sequence — flowers blooming and moss spreading across fallen logs, animated through Blender's geometry nodes and rendered in Cycles.",
     content: [
       { type: "intro", value: "A personal project exploring Blender's geometry nodes — a timelapse of flowers blooming and moss spreading across logs." },
       { type: "text", value: "Log assets from BlenderKit, textured in Substance Painter, animated and rendered in Blender. Looking forward to pushing geo nodes further and eventually bringing similar work into Houdini." },
@@ -188,7 +188,7 @@ const PROJECTS = [
       { src: "assets/projects/KRACO_cordless/KRACO_prod_video.mp4", label: "Product" }
     ],
     video: "",
-    blurb: "A vintage KRACO phone modelled, textured and rendered entirely in Blender...",
+    blurb: "A period-accurate recreation of a vintage KRACO cordless phone, modelled from reference in Blender and textured in Substance Painter — presented across two lighting studies: an atmospheric desk scene and a clean product render.",
     content: [
       {
         type: "intro",
@@ -221,7 +221,7 @@ const PROJECTS = [
     duration: "2 weeks",
     videoFile: "",
     video: "",
-    blurb: "A recreation of the Nostromo's hypersleep chamber from Alien (1979), built entirely from movie references and screengrabs.",
+    blurb: "A set recreation of the Nostromo hypersleep chamber from Ridley Scott's Alien (1979), built entirely from film stills — a cinephile modelling study focused on the wall panelling, control surfaces, and pod lighting.",
     content: [
       {
         type: "intro",
