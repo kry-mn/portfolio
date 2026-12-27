@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <title>Kunsh Aryaman — FX Generalist</title>
+  <meta name="description" content="Portfolio of Kunsh Aryaman, FX Generalist. Pyro, FLIP fluids, dust and destruction in Houdini, with Blender for modelling and rendering." />
+  <link rel="canonical" href="https://kunsharyaman.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kunsh Aryaman" />
+  <meta property="og:title" content="Kunsh Aryaman — FX Generalist" />
+  <meta property="og:description" content="Simulations, 3D and motion work." />
+  <meta property="og:url" content="https://kunsharyaman.com/" />
+  <meta property="og:image" content="https://kunsharyaman.com/assets/og_preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://kunsharyaman.com/assets/og_preview.png" />
+  <link rel="icon" type="image/png" href="assets/jellyfish_logo-01.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=28" />
+
+  <style>
+    @font-face {
+      font-family: 'Ranade';
+      src: url('assets/fonts/Ranade-Variable.woff2') format('woff2');
+      font-weight: 100 700; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'Ranade';
+      src: url('assets/fonts/Ranade-VariableItalic.woff2') format('woff2');
+      font-weight: 100 700; font-style: italic; font-display: swap;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { width: 100vw; height: 100vh; overflow: hidden; background: #060610; margin: 0; padding: 0; }
+
+    /* ── CUSTOM PROPS (font shorthands) ── */
+    :root {
+      --f-base: 'DM Sans', sans-serif;
+      --f-disp: 'Ranade', sans-serif;
+      --c-ui: #0c7815; /* vibrant green — active state accent */
+    }
+
+    /* ── BG VIDEO ── */
+    #p-bg {
+      position: fixed; inset: 0;
+      width: 100%; height: 100%; object-fit: cover; z-index: 0;
+      filter: blur(14px) brightness(0.45);
+      transform: scale(1.08);
+    }
+
+    /* Subtle dark vignette — no color cast on home */
+    #p-tint {
+      position: fixed; inset: 0; z-index: 1;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.6) 100%);
+      pointer-events: none;
+    }
+
+    /* ── PILL NAV ── */
+    #p-nav-wrap {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 600;
+    }
+    #p-nav {
+      display: flex; align-items: center;
+      background: rgba(10,10,20,0.32);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 100px;
+      backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+      box-shadow: 0 4px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+      padding: 5px 6px; gap: 2px; white-space: nowrap;
+    }
+
+    .p-tab {
+      display: flex; align-items: center; justify-content: center;
+      height: 38px; padding: 0 20px; border-radius: 100px;
+      font-family: var(--f-base); font-size: 12px; font-weight: 500;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      cursor: pointer; user-select: none;
+      transition: color .15s, background .15s;
+    }
+    .p-tab:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.05); font-weight: 700; }
+    .p-tab.active { color: var(--c-ui) !important; background: none !important; font-weight: 700 !important; -webkit-text-stroke: 0.5px var(--c-ui); }
+    #p-home-btn.active { color: var(--c-ui) !important; background: none !important; font-weight: 700 !important; -webkit-text-stroke: 0.5px var(--c-ui); }
+    #p-home-btn:hover { font-weight: 700; }
+
+    .p-nav-sep { width: 1px; height: 20px; background: rgba(255,255,255,0.1); flex-shrink: 0; margin: 0 2px; }
+
+    #p-clock {
+      font-family: var(--f-base); font-size: 12px; color: rgba(255,255,255,0.3);
+      padding: 0 8px 0 6px; user-select: none;
+    }
+    #p-search-btn {
+      width: 38px; height: 38px; border-radius: 100px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px; color: rgba(255,255,255,0.35);
+      cursor: pointer; transition: color .15s, background .15s;
+    }
+    #p-search-btn:hover { color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.06); }
+
+    /* ── HOME ── */
+    #p-home-view {
+      position: fixed; inset: 0; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      pointer-events: none; transition: opacity .3s;
+    }
+    #p-home-view.hidden { opacity: 0; pointer-events: none; }
+
+    .p-home-glass {
+      display: flex; flex-direction: column; align-items: center;
+    }
+
+    .p-home-name {
+      font-family: var(--f-disp);
+      font-size: clamp(32px, 4.2vw, 62px);
+      font-weight: 700; font-style: normal;
+      color: rgba(240,240,245,0.95);
+      letter-spacing: 2px; text-align: center;
+      text-transform: uppercase;
+    }
+    .p-home-role {
+      font-family: var(--f-base); font-size: 11px; font-weight: 400;
+      color: rgba(255,255,255,0.35); letter-spacing: 6px;
+      text-transform: uppercase; margin-top: 14px;
+    }
+
+    /* Demo reel CTA inside glass card */
+    #p-reel-cta {
+      margin-top: 32px;
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--f-base); font-size: 11px; font-weight: 500;
+      color: rgba(255,255,255,0.5); letter-spacing: 2px; text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 100px;
+      padding: 10px 22px; cursor: pointer;
+      background: rgba(255,255,255,0.07);
+      transition: color .15s, border-color .15s, background .15s;
+      pointer-events: all;
+      position: relative; overflow: hidden; isolation: isolate; /* for the countdown fill below */
+    }
+    #p-reel-cta:hover {
+      color: rgba(255,255,255,0.9);
+      border-color: rgba(255,255,255,0.32);
+      background: rgba(255,255,255,0.14);
+    }
+    /* Countdown: while Home is on screen the pill fills left→right, then the site flows into the reel.
+       Clicking the pill (or scrolling down) skips the wait. */
+    #p-reel-cta::before {
+      content: ''; position: absolute; inset: 0; z-index: -1;
+      background: rgba(12,120,21,0.42);
+      transform: scaleX(0); transform-origin: left center;
+    }
+    #p-reel-cta.counting::before { animation: p-reel-fill var(--auto-ms, 3000ms) linear forwards; }
+    @keyframes p-reel-fill { to { transform: scaleX(1); } }
+    #p-reel-cta .cta-play {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 1px solid currentColor;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 7px; padding-left: 1px;
+    }
+
+    /* ── SECTIONS ── */
+    .p-section {
+      position: fixed; inset: 0;
+      background: #0a0a0a;
+      overflow-y: auto; overflow-x: hidden;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.38s ease;
+    }
+    .p-section.active { opacity: 1; pointer-events: auto; }
+
+    .p-section::-webkit-scrollbar { width: 4px; }
+    .p-section::-webkit-scrollbar-track { background: transparent; }
+    .p-section::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+
+    .p-sec-inner { padding: 86px 64px 70px; }
+
+    .p-sec-label {
+      font-family: var(--f-base); font-size: 11px; font-weight: 500;
+      color: rgba(255,255,255,0.45); letter-spacing: 3px; text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    /* ── PORTFOLIO / REEL ── */
+    #p-sec-portfolio { padding: 0; }
+
+    /* Reel page — now its own section (#p-sec-reel) */
+    .p-reel-section {
+      padding: 86px 48px 0 64px;
+      display: flex;
+      gap: 56px;
+      align-items: flex-start;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .p-reel-left {
+      width: 210px; flex-shrink: 0;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .p-reel-title {
+      font-family: var(--f-disp); font-size: 64px; font-weight: 700;
+      line-height: 0.95; letter-spacing: -1px; text-transform: uppercase;
+      color: var(--c-ui);
+    }
+    .p-reel-scroll-hint {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--f-base); font-size: 10px; font-weight: 500;
+      color: rgba(255,255,255,0.22); letter-spacing: 2px; text-transform: uppercase;
+      margin-top: 24px;
+    }
+    .p-reel-arrow {
+      width: 1px; height: 40px; background: rgba(255,255,255,0.18);
+      animation: p-drip 2.2s ease-in-out infinite;
+    }
+    @keyframes p-drip {
+      0%, 100% { transform: scaleY(0.5); opacity: 0.2; }
+      55% { transform: scaleY(1); opacity: 0.55; }
+    }
+
+    /* extends to right viewport edge — no max-width, no right padding */
+    .p-reel-right { flex: 1; min-width: 0; }
+
+    .p-reel-frame {
+      position: relative; padding-bottom: 56.25%;
+      background: #000; border: 1px solid rgba(255,255,255,0.08);
+    }
+    .p-reel-frame iframe {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: none;
+    }
+
+    .p-projects-section {
+      padding: 86px 48px 70px 64px;
+      display: flex; gap: 56px;
+      min-height: 100vh;
+    }
+    .p-work-left {
+      width: 210px; flex-shrink: 0;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .p-work-label {
+      font-family: var(--f-disp); font-size: 64px; font-weight: 700;
+      line-height: 0.95; letter-spacing: -1px; text-transform: uppercase;
+      color: var(--c-ui);
+    }
+    .p-work-right { flex: 1; min-width: 0; }
+
+    /* ── PROJECTS ── */
+    .p-proj-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+    }
+    .p-proj-card {
+      background: #111;
+      cursor: pointer; overflow: hidden; position: relative;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: transform 0.28s ease, border-color 0.25s;
+    }
+    .p-proj-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.18); }
+    .p-proj-thumb {
+      width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block;
+      transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .p-proj-card:hover .p-proj-thumb { transform: scale(1.06); }
+    .p-proj-info {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 36px 16px 16px 16px;
+      background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.0) 100%);
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 12px;
+    }
+    .p-proj-title {
+      font-family: var(--f-disp); font-size: 18px; font-weight: 700;
+      color: rgba(230,230,235,0.95);
+      letter-spacing: -0.3px; line-height: 1.1;
+      transition: color 0.2s;
+    }
+    .p-proj-card:hover .p-proj-title { color: #fff; }
+    /* Corner arrow — appears + rotates on card hover */
+    .p-proj-card-arrow {
+      position: absolute; top: 10px; right: 10px;
+      width: 28px; height: 28px; display: flex;
+      align-items: center; justify-content: center;
+      font-size: 13px; color: rgba(255,255,255,0.0);
+      background: rgba(0,0,0,0.3);
+      border-radius: 50%; border: 1px solid rgba(255,255,255,0.0);
+      transition: transform 0.42s cubic-bezier(0.4,0,0.2,1), color 0.25s, border-color 0.25s, background 0.25s;
+      pointer-events: none;
+    }
+    .p-proj-card:hover .p-proj-card-arrow {
+      transform: rotate(45deg); color: rgba(255,255,255,0.75);
+      border-color: rgba(255,255,255,0.22); background: rgba(0,0,0,0.5);
+    }
+    .p-proj-meta {
+      font-family: var(--f-base); font-size: 10px; font-weight: 300;
+      color: rgba(255,255,255,0.4); letter-spacing: 0.5px;
+      text-align: right; text-transform: uppercase; flex-shrink: 0;
+    }
+
+    /* Project detail + blog reader — full-screen swipe overlays, only right col scrolls */
+    #p-proj-detail, #p-blog-detail {
+      position: fixed; inset: 0; z-index: 50;
+      background: #0a0a0a;
+      overflow: hidden;
+      transform: translateX(100%);
+      transition: transform 0.42s cubic-bezier(0.4,0,0.2,1);
+      will-change: transform;
+    }
+    #p-proj-detail.open, #p-blog-detail.open { transform: translateX(0); }
+
+    /* Pill back button — fixed to bottom-left inside the overlay */
+    .p-back-btn {
+      position: fixed; bottom: 32px; left: 64px; z-index: 51;
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--f-base); font-size: 11px; font-weight: 500;
+      color: rgba(255,255,255,0.45); letter-spacing: 1.5px; text-transform: uppercase;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 100px;
+      padding: 10px 22px; cursor: pointer;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      transition: color .15s, background .15s, border-color .15s;
+    }
+    .p-back-btn:hover {
+      color: rgba(255,255,255,0.9);
+      background: rgba(255,255,255,0.08);
+      border-color: var(--c-ui);
+    }
+
+    .p-detail-layout {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 36px;
+      height: 100vh;
+      padding-left: 64px;
+    }
+    .p-detail-left {
+      padding: 86px 0 80px; /* 86px = where the media starts on the right, so Prev/Next line up with it */
+      overflow: hidden;
+    }
+    .p-detail-title {
+      font-family: var(--f-disp); font-size: 48px; font-weight: 700;
+      letter-spacing: -0.5px; line-height: 0.95;
+      color: rgba(230,230,235,0.95); margin-bottom: 24px;
+      word-break: break-word; overflow-wrap: anywhere;
+    }
+    .p-detail-meta {
+      font-family: var(--f-base); font-size: 14px; font-weight: 400;
+      color: rgba(255,255,255,0.28); margin-bottom: 28px; letter-spacing: 0.5px;
+    }
+    .p-detail-blurb {
+      font-family: var(--f-base); font-size: 18px; font-weight: 300;
+      color: rgba(255,255,255,0.5); line-height: 1.9; margin-bottom: 28px;
+    }
+    .p-detail-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .p-detail-tag {
+      font-family: var(--f-base); font-size: 11px; font-weight: 500;
+      color: rgba(255,255,255,0.3); letter-spacing: 0.5px;
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 3px; padding: 3px 10px;
+    }
+
+    /* Right column: only this scrolls */
+    .p-detail-right {
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 86px 64px 110px 36px;
+      overflow-y: auto;
+      height: 100%;
+    }
+    .p-detail-right::-webkit-scrollbar { width: 4px; }
+    .p-detail-right::-webkit-scrollbar-track { background: transparent; }
+    .p-detail-right::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+    .p-detail-thumb {
+      width: 100%; aspect-ratio: 2/1; object-fit: cover;
+      display: block; border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 6px;
+    }
+    .p-stills { display: contents; } /* stills imgs join the same flex column */
+    .p-stills img {
+      width: 100%; aspect-ratio: 2/1; object-fit: cover;
+      display: block; border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 6px;
+    }
+
+    /* ── BLOGS — same left-label pattern as other sections ── */
+    #p-sec-blogs { padding: 0; }
+    .p-blogs-wrap {
+      padding: 86px 64px 70px 64px;
+      display: flex; gap: 56px; align-items: flex-start;
+    }
+    .p-blogs-left {
+      width: 210px; flex-shrink: 0;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .p-blogs-label {
+      font-family: var(--f-disp); font-size: 64px; font-weight: 700;
+      line-height: 0.95; letter-spacing: -1px; text-transform: uppercase;
+      color: var(--c-ui);
+    }
+    .p-blogs-right { flex: 1; min-width: 0; }
+    .p-blog-entry {
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      padding-bottom: 32px; margin-bottom: 32px;
+    }
+    .p-blog-title {
+      font-family: var(--f-disp); font-size: 22px; font-weight: 500;
+      color: rgba(230,230,235,0.88); margin-bottom: 6px;
+    }
+    .p-blog-meta {
+      font-family: var(--f-base); font-size: 11px; font-weight: 400;
+      color: rgba(255,255,255,0.3); margin-bottom: 12px; letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .p-blog-excerpt {
+      font-family: var(--f-base); font-size: 18px; font-weight: 300;
+      color: rgba(255,255,255,0.45); line-height: 1.8; margin-bottom: 14px;
+    }
+    .p-blog-read-arr {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 11px; color: rgba(255,255,255,0.3);
+      vertical-align: middle; margin-left: 10px;
+      transition: transform 0.38s cubic-bezier(0.4,0,0.2,1), color 0.2s, border-color 0.2s;
+    }
+    .p-blog-entry:hover .p-blog-read-arr {
+      transform: rotate(-45deg); color: rgba(255,255,255,0.7);
+      border-color: rgba(255,255,255,0.28);
+    }
+
+    /* ── ABOUT — 3-col: label | tall photo | bio ── */
+    #p-sec-about { padding: 0; }
+    .p-about-wrap {
+      padding: 86px 64px 70px 64px;
+      display: grid;
+      grid-template-columns: 210px 520px 1fr;
+      gap: 56px;
+      align-items: start;
+      min-height: 100vh;
+    }
+    .p-about-left {
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .p-about-label {
+      font-family: var(--f-disp); font-size: 64px; font-weight: 700;
+      line-height: 0.95; letter-spacing: -1px; text-transform: uppercase;
+      color: var(--c-ui);
+    }
+    .p-about-loc {
+      font-family: var(--f-base); font-size: 11px; font-weight: 400;
+      color: rgba(255,255,255,0.28); letter-spacing: 2px; text-transform: uppercase;
+      line-height: 1.8;
+    }
+    /* Photo is now a direct grid child — tall portrait */
+    .p-about-photo {
+      width: 100%;
+      height: 85vh;
+      object-fit: cover; object-position: center 15%;
+      display: block;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 6px;
+    }
+    /* Third column: name + role + bio — pushed lower */
+    .p-about-content {
+      display: flex; flex-direction: column;
+      padding-top: 72px;
+    }
+    .p-about-name {
+      font-family: var(--f-disp); font-size: 44px; font-weight: 700;
+      letter-spacing: 1px; line-height: 0.95;
+      color: rgba(230,230,235,0.95); margin-bottom: 10px;
+    }
+    .p-about-role {
+      font-family: var(--f-base); font-size: 11px; font-weight: 500;
+      color: rgba(255,255,255,0.3) !important; letter-spacing: 4px; text-transform: uppercase;
+      margin-bottom: 36px;
+    }
+    .p-about-bio p {
+      font-family: var(--f-base); font-size: 18px; font-weight: 300;
+      color: rgba(255,255,255,0.5); line-height: 1.8; margin-bottom: 20px;
+    }
+    /* Prevent Win98 CSS accent bleed into about columns */
+    .p-about-wrap, .p-about-content, .p-about-bio,
+    .p-about-left { background: transparent !important; }
+
+    /* ── About left col contact links ── */
+    .p-about-left { align-self: stretch; }
+    .p-about-contacts { display: flex; flex-direction: column; gap: 10px; margin-top: auto; margin-bottom: 5px; padding-top: 32px; }
+    .p-about-link {
+      font-family: var(--f-base); font-size: 11px; font-weight: 500;
+      letter-spacing: 1.2px; text-transform: uppercase;
+      color: rgba(255,255,255,0.3); text-decoration: none;
+      transition: color .15s; cursor: default;
+    }
+    a.p-about-link { cursor: pointer; }
+    .p-about-link:hover { color: var(--c-ui); }
+    .p-about-link-arr { font-size: 0.85em; margin-left: 4px; opacity: 0.6; }
+    #p-about-main { min-height: 100vh; }
+
+    /* ── SEARCH — a second glass pill that slides out of the nav's right edge ── */
+    #p-search-btn.active { color: var(--c-ui); }
+    #p-search-pill {
+      position: absolute; top: 0; left: calc(100% + 10px); height: 100%;
+      display: flex; align-items: center; gap: 10px;
+      width: 0; padding: 0; overflow: hidden;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      background: rgba(10,10,20,0.32);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 100px;
+      backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+      box-shadow: 0 4px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+      transition: width .32s cubic-bezier(0.4,0,0.2,1), padding .32s cubic-bezier(0.4,0,0.2,1),
+                  opacity .22s ease, visibility 0s linear .32s;
+    }
+    #p-search-pill.open {
+      width: 340px; padding: 0 10px 0 22px;
+      opacity: 1; visibility: visible; pointer-events: auto;
+      transition: width .32s cubic-bezier(0.4,0,0.2,1), padding .32s cubic-bezier(0.4,0,0.2,1),
+                  opacity .22s ease, visibility 0s;
+    }
+    /* Not enough room to the right of the nav: drop the bar underneath instead */
+    @media (max-width: 1400px) {
+      #p-search-pill { left: auto; right: 0; top: calc(100% + 10px); }
+    }
+    #p-search-input {
+      flex: 1; min-width: 0; height: 100%; padding: 0;
+      background: transparent !important; border: none !important;
+      outline: none !important; box-shadow: none !important;
+      color: rgba(255,255,255,0.88);
+      font-family: var(--f-base); font-size: 13px; font-weight: 400; letter-spacing: 0.5px;
+    }
+    #p-search-input::placeholder { color: rgba(255,255,255,0.25); }
+    #p-search-input::selection { background: rgba(12,120,21,0.5); color: #fff; }
+    #p-search-count {
+      flex-shrink: 0; white-space: nowrap;
+      font-family: var(--f-base); font-size: 10px; font-weight: 500;
+      letter-spacing: 1.2px; text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+    }
+    #p-search-close {
+      flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: rgba(255,255,255,0.3); cursor: pointer;
+      transition: color .15s, background .15s;
+    }
+    #p-search-close:hover { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.06); }
+
+    /* Search highlight: green wash on every match, fades out on its own */
+    .p-sh {
+      background: rgba(12,120,21,0.55); color: #fff;
+      border-radius: 2px; padding: 0 2px; margin: 0 -2px;
+      transition: background 1.2s ease;
+    }
+    .p-sh.off { background: rgba(12,120,21,0); }
+    /* Fallback when the match lives in text this page doesn't display (blog update bodies, long project write-ups) */
+    .p-sh-flash { animation: p-sh-flash 2.6s ease; border-radius: 6px; }
+    @keyframes p-sh-flash {
+      0%, 100% { background: rgba(12,120,21,0);    box-shadow: 0 0 0 10px rgba(12,120,21,0); }
+      15%, 70% { background: rgba(12,120,21,0.16); box-shadow: 0 0 0 10px rgba(12,120,21,0.16); }
+    }
+    ::selection { background: rgba(12,120,21,0.5); color: #fff; }
+
+    /* ── CUSTOM CURSOR ── */
+    body.cursor-ring, body.cursor-cross, body.cursor-text { cursor: none !important; }
+    body.cursor-ring *, body.cursor-cross *, body.cursor-text * { cursor: none !important; }
+    #p-cur-dot {
+      position: fixed; pointer-events: none; z-index: 9999;
+      width: 5px; height: 5px; border-radius: 50%; background: #fff;
+      transform: translate(-50%,-50%); display: none;
+      transition: width .15s, height .15s, background .15s;
+    }
+    #p-cur-ring {
+      position: fixed; pointer-events: none; z-index: 9998;
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.4);
+      transform: translate(-50%,-50%); display: none;
+      transition: width .28s, height .28s, border-color .18s;
+    }
+    #p-cur-cross {
+      position: fixed; pointer-events: none; z-index: 9999;
+      width: 24px; height: 24px;
+      transform: translate(-50%,-50%); display: none;
+    }
+    .p-cur-line { position: absolute; background: rgba(255,255,255,0.65); }
+    .p-cur-h { width: 100%; height: 1px; top: 50%; left: 0; }
+    .p-cur-v { width: 1px; height: 100%; left: 50%; top: 0; }
+    .p-cur-center {
+      position: absolute; width: 4px; height: 4px; border-radius: 50%;
+      background: var(--c-ui); top: 50%; left: 50%; transform: translate(-50%,-50%);
+    }
+    #p-cur-label {
+      position: fixed; pointer-events: none; z-index: 9999;
+      font-family: var(--f-disp); font-size: 9px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: rgba(255,255,255,0.85); opacity: 0;
+      transform: translate(-50%, 14px); display: none;
+      transition: opacity .15s; white-space: nowrap;
+    }
+    body.cursor-ring #p-cur-dot, body.cursor-ring #p-cur-ring { display: block; }
+    body.cursor-cross #p-cur-cross { display: block; }
+    body.cursor-text #p-cur-dot, body.cursor-text #p-cur-label { display: block; }
+    /* Dot-only mode: larger dot, no ring */
+    body.cursor-dot, body.cursor-dot * { cursor: none !important; }
+    body.cursor-dot #p-cur-dot { display: block; width: 9px; height: 9px; }
+
+    /* ── PROJECT PREV / NEXT ── */
+    .p-detail-proj-nav {
+      display: flex; justify-content: space-between; /* Prev far left, Next far right */
+      margin-bottom: 72px; /* keeps the title exactly where it sat when this row started at 130px */
+    }
+    .p-proj-nav-btn {
+      font-family: var(--f-base); font-size: 11px; font-weight: 500;
+      letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer;
+      color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 100px;
+      padding: 8px 18px; transition: color .15s, border-color .15s, background .15s;
+    }
+    .p-proj-nav-btn:hover:not(:disabled) { color: rgba(255,255,255,0.85); border-color: var(--c-ui); background: rgba(12,120,21,0.10); }
+    .p-proj-nav-btn:disabled { opacity: 0.22; cursor: default; }
+
+    /* Detail content swipe animations (left col) */
+    @keyframes p-det-out-left  { from { transform: translateX(0);    opacity: 1; } to { transform: translateX(-40px); opacity: 0; } }
+    @keyframes p-det-out-right { from { transform: translateX(0);    opacity: 1; } to { transform: translateX(40px);  opacity: 0; } }
+    @keyframes p-det-in-right  { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0);    opacity: 1; } }
+    @keyframes p-det-in-left   { from { transform: translateX(-40px);opacity: 0; } to { transform: translateX(0);    opacity: 1; } }
+    #p-detail-content.det-out-left,  #p-bd-content.det-out-left  { animation: p-det-out-left  0.22s ease forwards; }
+    #p-detail-content.det-out-right, #p-bd-content.det-out-right { animation: p-det-out-right 0.22s ease forwards; }
+    #p-detail-content.det-in-right,  #p-bd-content.det-in-right  { animation: p-det-in-right  0.28s cubic-bezier(0.4,0,0.2,1) forwards; }
+    #p-detail-content.det-in-left,   #p-bd-content.det-in-left   { animation: p-det-in-left   0.28s cubic-bezier(0.4,0,0.2,1) forwards; }
+    /* Right col cross-fade */
+    @keyframes p-det-rout { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes p-det-rin  { from { opacity: 0; } to { opacity: 1; } }
+    .p-detail-right.det-rout { animation: p-det-rout 0.22s ease forwards; }
+    .p-detail-right.det-rin  { animation: p-det-rin  0.30s ease forwards; }
+
+    /* ── PROJECT VIDEO — leads the right column in place of the still ── */
+    .p-hero:empty { display: none; }
+    .p-hero video, .p-hero iframe {
+      display: block; width: 100%;
+      aspect-ratio: 16 / 9;                 /* every project render is 16:9, so no jump while metadata loads */
+      max-height: calc(100vh - 172px);      /* never taller than the screen on ultrawide displays */
+      background: #000;
+      border: 1px solid rgba(255,255,255,0.07); border-radius: 6px;
+    }
+    .p-vtabs { display: flex; gap: 8px; }  /* KRACO: Original / Product */
+    .p-vtabs[hidden] { display: none; }
+    .p-proj-nav-btn.p-vtab.active,
+    .p-proj-nav-btn.p-vtab.active:hover:not(:disabled) {
+      color: var(--c-ui); border-color: var(--c-ui); background: rgba(12,120,21,0.10); font-weight: 700;
+    }
+
+    /* ── BLOGS LIST — the whole entry is the click target ── */
+    .p-blog-entry { cursor: pointer; transition: border-color .2s; }
+    .p-blog-title { transition: color .15s; }
+    .p-blog-entry:hover { border-bottom-color: rgba(12,120,21,0.75); }
+    .p-blog-entry:hover .p-blog-title { color: #fff; }
+
+    /* ── BLOG READER — same shell as a project page; left = who/what + jump list, right = the post ── */
+    #p-blog-detail .p-detail-left { overflow-y: auto; scrollbar-width: none; }
+    #p-blog-detail .p-detail-left::-webkit-scrollbar { display: none; }
+    /* long posts scroll under the floating menu pill: dissolve text before it reaches it (content starts at 86px, so the top of a post is untouched) */
+    #p-blog-detail .p-detail-right {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 16px, #000 76px);
+              mask-image: linear-gradient(to bottom, transparent 0, transparent 16px, #000 76px);
+    }
+
+    .p-bd-toc { margin-top: 36px; }
+    .p-bd-toc-label {
+      font-family: var(--f-base); font-size: 11px; font-weight: 500;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: rgba(255,255,255,0.3); margin-bottom: 12px;
+    }
+    .p-bd-toc-item {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+      width: 100%; margin: 0; padding: 8px 0 8px 16px;
+      background: none; border: 0; border-left: 2px solid rgba(255,255,255,0.1);
+      font-family: var(--f-base); font-size: 14px; font-weight: 400; text-align: left;
+      color: rgba(255,255,255,0.42); cursor: pointer;
+      transition: color .15s, border-color .15s;
+    }
+    .p-bd-toc-item .d { font-size: 11px; font-weight: 400; letter-spacing: 0.5px; color: rgba(255,255,255,0.25); transition: color .15s; }
+    .p-bd-toc-item:hover { color: rgba(255,255,255,0.9); font-weight: 700; }                /* hover = bold white, like the menu */
+    .p-bd-toc-item.on { color: var(--c-ui); border-left-color: var(--c-ui); font-weight: 700; -webkit-text-stroke: 0.4px var(--c-ui); }
+    .p-bd-toc-item.on .d { color: rgba(12,120,21,0.8); -webkit-text-stroke: 0; }
+    #p-bd-bar, #p-bd-top { display: none; }          /* phone / small windows only: see the max-width: 900px block */
+
+    .p-bd-article { max-width: 860px; }
+    .p-bu { margin-bottom: 72px; padding-bottom: 72px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .p-bu:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+    .p-bu-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 10px; }
+    .p-bu-label {
+      margin: 0; font-family: var(--f-disp); font-size: 34px; font-weight: 700;
+      letter-spacing: -0.4px; line-height: 1.05; color: rgba(230,230,235,0.95);
+    }
+    .p-bu-date {
+      font-family: var(--f-base); font-size: 11px; font-weight: 500;
+      letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.3);
+    }
+    .p-bu-lede {
+      margin: 0 0 28px; font-family: var(--f-base); font-size: 18px; font-weight: 300;
+      line-height: 1.8; color: rgba(255,255,255,0.5);
+    }
+
+    /* The post body is hand-written HTML from blogs.js — style the tags it uses */
+    .p-bu-body { font-family: var(--f-base); font-size: 17px; font-weight: 300; line-height: 1.85; color: rgba(255,255,255,0.68); }
+    .p-bu-body p { margin: 0 0 14px; }
+    .p-bu-body h2 {
+      margin: 30px 0 12px; font-family: var(--f-disp); font-size: 26px; font-weight: 600;
+      line-height: 1.2; color: rgba(230,230,235,0.95);
+    }
+    .p-bu-body strong { font-weight: 600; color: rgba(255,255,255,0.92); }
+    .p-bu-body em { font-style: normal; color: #fff; background: rgba(12,120,21,0.35); padding: 0 5px; border-radius: 3px; }
+    .p-bu-body code {
+      font-family: ui-monospace, Consolas, 'Courier New', monospace; font-size: 0.88em;
+      color: rgba(255,255,255,0.88); background: rgba(255,255,255,0.07);
+      padding: 2px 6px; border-radius: 4px;
+    }
+    .p-bu-body a {
+      color: rgba(255,255,255,0.9); text-decoration: underline;
+      text-decoration-color: rgba(12,120,21,0.95); text-decoration-thickness: 2px; text-underline-offset: 4px;
+      overflow-wrap: anywhere; transition: color .15s;
+    }
+    .p-bu-body a:hover { color: var(--c-ui); }
+    .p-bu-body ul { list-style: none; margin: 0 0 6px; padding: 0; }
+    .p-bu-body li { position: relative; margin: 0 0 16px; padding-left: 24px; }
+    .p-bu-body li::before {
+      content: ''; position: absolute; left: 3px; top: 0.8em;
+      width: 6px; height: 6px; border-radius: 50%; background: var(--c-ui);
+    }
+    .p-bu-body img, .p-bu-body video {
+      display: block; max-width: 100%; height: auto; margin: 18px 0;
+      background: #000; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;
+    }
+    .p-bu-body video { max-height: min(620px, 72vh); }   /* one blog clip is a 360x640 portrait */
+    .p-bu-body img.blog-img-sm { max-width: 72%; }
+    /* side-by-side media: equal widths, each keeps its own aspect ratio, top-aligned
+       (the old site stretched them to the tallest + letterboxed, which left big black voids) */
+    .p-bu-body .blog-media-row { display: flex; align-items: flex-start; gap: 12px; margin: 18px 0; }
+    .p-bu-body .blog-media-row > img,
+    .p-bu-body .blog-media-row > video { flex: 1 1 0; min-width: 0; max-width: 100%; margin: 0; }
+    /* media nested inside a bullet lines up with the left edge of the post, not the bullet text */
+    .p-bu-body li > img, .p-bu-body li > video, .p-bu-body li > .blog-media-row { margin-left: -24px; max-width: calc(100% + 24px); }
+    .p-bu-body li > img.blog-img-sm { max-width: calc((100% + 24px) * 0.72); }
+
+    /* css/style.css (the old Win98 sheet) sets user-select:none on <body>, which would stop anyone copying the email, the number or a line of a post */
+    span.p-about-link, .p-about-bio, .p-bu-lede, .p-bu-body { -webkit-user-select: text; user-select: text; }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       RESPONSIVE — everything above is the desktop layout and is not touched by what follows.
+         901–1279px : About re-balanced (its 3 columns need ~1280px)
+         ≤ 900px    : one column. Labels sit on top of their content; project pages and blog posts become one scrolling page
+         ≤ 640px    : phone. The menu pill spans the screen, tighter type
+         ≤ 560px    : project cards go one per row
+         touch only : no custom cursor, no stuck hover effects
+       ═══════════════════════════════════════════════════════════════════════════ */
+
+    @media (min-width: 901px) and (max-width: 1279px) {
+      .p-about-wrap { grid-template-columns: 210px clamp(200px, 22vw, 520px) minmax(0, 1fr); gap: 40px; padding: 86px 48px 70px; }
+      .p-about-name { font-size: 38px; }
+      .p-about-bio p { font-size: 16px; }
+    }
+
+    @media (max-width: 900px) {
+      :root { --m: 28px; --bd-bar-top: 74px; }               /* --m: side margin of every page; --bd-bar-top: just under the menu pill */
+      html, body { width: 100%; height: 100vh; height: 100dvh; overscroll-behavior: none; }
+      .p-section { overscroll-behavior: contain; }
+
+      /* Home */
+      .p-home-name { font-size: clamp(26px, 8.6vw, 46px); letter-spacing: 1px; padding: 0 16px; }
+      .p-home-role { letter-spacing: 5px; }
+      #p-reel-cta { margin-top: 26px; padding: 12px 24px; }
+
+      /* Pages with a big label on the left on desktop: label on top, content below */
+      .p-reel-section, .p-projects-section, .p-blogs-wrap {
+        flex-direction: column; align-items: stretch; gap: 16px; padding: 76px var(--m) 44px;
+      }
+      .p-reel-title, .p-work-label, .p-blogs-label, .p-about-label { font-size: 46px; letter-spacing: -0.5px; }
+      .p-reel-title br, .p-about-label br { display: none; }                 /* "Demo Reel" / "About Me" on one line */
+      .p-work-left, .p-blogs-left { width: auto; }
+      .p-work-right, .p-blogs-right { flex: none; width: 100%; }
+
+      /* Reel: title, video, then the way down */
+      .p-reel-section { height: auto; overflow: visible; gap: 18px; }
+      .p-reel-left { display: contents; }
+      .p-reel-title { order: 0; }
+      .p-reel-right { order: 1; flex: none; width: 100%; }
+      .p-reel-scroll-hint {
+        order: 2; align-self: flex-start; margin-top: 2px; padding: 11px 18px; cursor: pointer;
+        border: 1px solid rgba(255,255,255,0.14); border-radius: 100px;
+        background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.45);
+      }
+      .p-reel-arrow { display: none; }
+      .p-reel-scroll-hint::after { content: '↓'; font-size: 13px; animation: p-hint-bob 1.8s ease-in-out infinite; }
+      @keyframes p-hint-bob {
+        0%, 100% { transform: translateY(-2px); opacity: 0.5; }
+        55%      { transform: translateY(3px);  opacity: 1; }
+      }
+
+      /* Portfolio + Blogs */
+      .p-projects-section { min-height: 0; }
+      .p-proj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .p-blog-entry { padding-bottom: 26px; margin-bottom: 26px; }
+      .p-blog-title { font-size: 21px; line-height: 1.2; }
+      .p-blog-excerpt { font-size: 16px; line-height: 1.7; }
+
+      /* About: label, place, photo, name + bio, then the contact lines at the very end */
+      #p-about-main { min-height: 0; }
+      .p-about-wrap { display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; padding: 76px var(--m) 56px; }
+      .p-about-left { display: contents; }
+      .p-about-label { order: 0; }
+      .p-about-loc { order: 1; margin-top: 12px; }
+      .p-about-photo { order: 2; height: auto; aspect-ratio: 4 / 5; max-width: 460px; max-height: 70vh; max-height: 70dvh; margin-top: 24px; }
+      .p-about-content { order: 3; padding-top: 28px; }
+      .p-about-contacts { order: 4; margin: 14px 0 0; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.08); }
+      .p-about-name { font-size: 36px; }
+      .p-about-role { margin-bottom: 22px; }
+      .p-about-bio p { font-size: 16px; line-height: 1.75; margin-bottom: 16px; }
+      .p-about-link { font-size: 13px; color: rgba(255,255,255,0.5); }
+      .p-about-contacts { gap: 14px; }
+
+      /* Anything scrolling up under the menu pill dissolves into the page instead of being cut by the pill's edge */
+      .p-section::before, #p-proj-detail::before, #p-blog-detail::before {
+        content: ''; position: fixed; top: 0; left: 0; right: 0; height: 76px; z-index: 5; pointer-events: none;
+        background: linear-gradient(to bottom, #0a0a0a 0, #0a0a0a 52px, rgba(10,10,10,0) 100%);
+      }
+
+      /* Project pages + blog posts: the overlay itself scrolls, one column.
+         (No transform once open: a transformed parent would make the fixed Back button scroll away with the page.) */
+      #p-proj-detail, #p-blog-detail { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; will-change: auto; }
+      #p-proj-detail.open, #p-blog-detail.open { transform: none; }
+      #p-proj-detail::-webkit-scrollbar, #p-blog-detail::-webkit-scrollbar { width: 4px; }
+      #p-proj-detail::-webkit-scrollbar-track, #p-blog-detail::-webkit-scrollbar-track { background: transparent; }
+      #p-proj-detail::-webkit-scrollbar-thumb, #p-blog-detail::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+      .p-detail-layout {
+        display: flex; flex-direction: column; gap: 12px;
+        height: auto; padding: 76px var(--m) calc(100px + env(safe-area-inset-bottom, 0px));
+      }
+      /* the two columns dissolve into the page, so the pieces can be re-ordered: Prev/Next, media, text, stills */
+      .p-detail-left, .p-detail-right { display: contents; }
+      #p-blog-detail .p-detail-right { -webkit-mask-image: none; mask-image: none; }
+      .p-detail-proj-nav { order: 0; margin-bottom: 6px; }
+      .p-proj-nav-btn { padding: 10px 20px; }
+      #p-proj-detail .p-vtabs { order: 1; }
+      #p-proj-detail .p-hero, #p-proj-detail .p-detail-thumb { order: 2; }
+      #p-detail-content { order: 3; margin-top: 8px; }
+      #p-proj-detail .p-stills img { order: 4; }
+      /* (the right column no longer has a box to fade, so its pieces fade instead) */
+      .p-detail-right.det-rout > *, .p-detail-right.det-rout .p-stills > * { animation: p-det-rout 0.22s ease forwards; }
+      .p-detail-right.det-rin  > *, .p-detail-right.det-rin  .p-stills > * { animation: p-det-rin  0.30s ease forwards; }
+
+      .p-detail-title { font-size: clamp(32px, 7.4vw, 46px); line-height: 1; margin-bottom: 12px; }
+      .p-detail-meta { margin-bottom: 16px; }
+      .p-detail-blurb { font-size: 16px; line-height: 1.75; margin-bottom: 18px; }
+      .p-hero video, .p-hero iframe { max-height: none; }
+
+      /* Blog post: jump list becomes a row of chips you swipe sideways */
+      .p-bd-toc { margin: 22px calc(var(--m) * -1) 0; padding: 0 var(--m) 4px; display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+      .p-bd-toc::-webkit-scrollbar { display: none; }
+      .p-bd-toc-label { flex: 0 0 auto; margin: 0 4px 0 0; }
+      .p-bd-toc-item {
+        flex: 0 0 auto; width: auto; padding: 8px 14px; gap: 10px; white-space: nowrap;
+        border: 1px solid rgba(255,255,255,0.12); border-radius: 100px; font-size: 13px;
+      }
+      .p-bd-toc-item.on { border-color: var(--c-ui); background: rgba(12,120,21,0.10); }
+
+      /* Scrolled past the chips: the same chips ride under the menu, so any update is one tap away from anywhere in the post.
+         "↑ Top" (bottom-right, opposite Back) returns to the start. Both fade in only once there is something to go back to. */
+      #p-bd-bar {
+        display: block; position: fixed; top: 0; left: 0; right: 0; z-index: 6; pointer-events: none;
+        padding: var(--bd-bar-top) 0 14px;                   /* the top padding clears the menu pill */
+        background: linear-gradient(to bottom, #0a0a0a 0, #0a0a0a calc(100% - 14px), rgba(10,10,10,0) 100%);
+        opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s;
+      }
+      #p-bd-bar:not(.has) { display: none; }                 /* posts with a single update have no chips */
+      #p-bd-bar.show { opacity: 1; visibility: visible; transition: opacity .2s ease, visibility 0s; }
+      .p-bd-bar-row {
+        position: relative; display: flex; align-items: center; gap: 8px; padding: 0 var(--m);
+        overflow-x: auto; scrollbar-width: none; pointer-events: auto;
+      }
+      .p-bd-bar-row::-webkit-scrollbar { display: none; }
+      #p-bd-top {
+        display: flex; left: auto; right: var(--m);
+        opacity: 0; visibility: hidden; transform: translateY(8px);
+        transition: opacity .2s ease, transform .2s ease, color .15s, background .15s, border-color .15s, visibility 0s linear .2s;
+      }
+      #p-bd-top.show {
+        opacity: 1; visibility: visible; transform: none;
+        transition: opacity .2s ease, transform .2s ease, color .15s, background .15s, border-color .15s, visibility 0s;
+      }
+      /* with two pills floating at the bottom, text dissolves before it reaches them (same idea as the fade under the menu) */
+      #p-blog-detail::after {
+        content: ''; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; pointer-events: none;
+        height: calc(104px + env(safe-area-inset-bottom, 0px));
+        background: linear-gradient(to top, #0a0a0a 0, #0a0a0a calc(52px + env(safe-area-inset-bottom, 0px)), rgba(10,10,10,0) 100%);
+      }
+
+      .p-bd-article { max-width: none; width: 100%; margin-top: 18px; }
+      .p-bu { margin-bottom: 44px; padding-bottom: 44px; }
+      .p-bu-label { font-size: 26px; }
+      .p-bu-lede { font-size: 16px; line-height: 1.7; margin-bottom: 20px; }
+      .p-bu-body { font-size: 16px; line-height: 1.8; }
+      .p-bu-body h2 { font-size: 22px; margin: 24px 0 10px; }
+      .p-bu-body video { max-height: min(560px, 70vh); max-height: min(560px, 70dvh); }
+
+      /* Back: floats at the bottom-left, thumb height, dark enough to read over any still or video */
+      .p-back-btn {
+        left: var(--m); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); padding: 12px 20px;
+        color: rgba(255,255,255,0.72); background: rgba(10,10,10,0.72); border-color: rgba(255,255,255,0.2);
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root { --m: 16px; --bd-bar-top: 66px; }
+
+      /* Menu: one pill the width of the screen; the clock goes, the tabs share the space */
+      #p-nav-wrap { top: 10px; left: 10px; right: 10px; transform: none; }
+      #p-nav { width: 100%; padding: 4px 5px; gap: 0; }
+      .p-tab { flex: 1 1 auto; padding: 0 5px; font-size: 10.5px; letter-spacing: 0.8px; }
+      .p-nav-sep { margin: 0 1px; }
+      #p-clock { display: none; }
+      #p-search-btn { flex: 0 0 38px; }
+
+      /* Search: drops below the menu at full width. 16px type so iPhones don't zoom the page when it gets focus */
+      #p-search-pill {
+        left: 0; right: 0; top: calc(100% + 8px); width: auto; transform: translateY(-6px);
+        transition: opacity .22s ease, transform .25s ease, visibility 0s linear .25s;
+      }
+      #p-search-pill.open {
+        width: auto; padding: 0 8px 0 18px; transform: none;
+        transition: opacity .22s ease, transform .25s ease, visibility 0s;
+      }
+      #p-search-input { font-size: 16px; }
+    }
+
+    @media (max-width: 560px) {
+      .p-proj-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 359px) {
+      .p-tab { padding: 0 3px; font-size: 10px; letter-spacing: 0.4px; }
+      #p-search-btn { flex-basis: 34px; width: 34px; }
+    }
+
+    /* Touch screens: the white dot cursor means nothing, and :hover sticks to whatever was tapped last */
+    @media (hover: none) and (pointer: coarse) {
+      #p-cur-dot, #p-cur-ring, #p-cur-cross, #p-cur-label { display: none !important; }
+      body.cursor-dot, body.cursor-dot * { cursor: auto !important; }
+      #p-search-input { font-size: 16px; }                   /* under 16px, iPhones/iPads zoom the page in when the box gets focus */
+      .p-tab, #p-search-btn, #p-reel-cta, .p-proj-card, .p-blog-entry, .p-proj-nav-btn, .p-back-btn,
+      .p-bd-toc-item, .p-reel-scroll-hint, a { -webkit-tap-highlight-color: transparent; }
+
+      .p-proj-card:hover { transform: none; border-color: rgba(255,255,255,0.08); }
+      .p-proj-card:hover .p-proj-thumb { transform: none; }
+      .p-proj-card:hover .p-proj-title { color: rgba(230,230,235,0.95); }
+      .p-proj-card:hover .p-proj-card-arrow { transform: none; color: rgba(255,255,255,0); border-color: rgba(255,255,255,0); background: rgba(0,0,0,0.3); }
+      .p-proj-card:active { transform: scale(0.985); }
+      .p-blog-entry:hover { border-bottom-color: rgba(255,255,255,0.07); }
+      .p-blog-entry:hover .p-blog-title { color: rgba(230,230,235,0.88); }
+      .p-blog-entry:hover .p-blog-read-arr { transform: none; color: rgba(255,255,255,0.3); border-color: rgba(255,255,255,0.12); }
+      .p-blog-entry:active .p-blog-title { color: #fff; }
+      /* the last chip / pill tapped would otherwise stay "hovered" (bold white, green border) after it stops being the current one */
+      .p-bd-toc-item:not(.on):hover { color: rgba(255,255,255,0.42); font-weight: 400; }
+      .p-back-btn:hover { color: rgba(255,255,255,0.72); background: rgba(10,10,10,0.72); border-color: rgba(255,255,255,0.2); }
+      .p-back-btn:active { color: #fff; border-color: var(--c-ui); }
+    }
+  </style>
+</head>
+<body>
+
+  <video id="p-bg" autoplay muted loop playsinline preload="auto">
+    <source src="assets/bg_01.mp4" type="video/mp4" />
+  </video>
+  <div id="p-tint"></div>
+
+  <!-- Home -->
+  <div id="p-home-view">
+    <div class="p-home-glass">
+      <div class="p-home-name">Kunsh Aryaman</div>
+      <div class="p-home-role">FX Generalist</div>
+      <div id="p-reel-cta">
+        <span class="cta-play">▶</span>
+        Demo Reel
+      </div>
+    </div>
+  </div>
+
+  <!-- Pill nav -->
+  <div id="p-nav-wrap">
+  <nav id="p-nav">
+    <div id="p-home-btn" class="p-tab active">HOME</div>
+    <div class="p-nav-sep"></div>
+    <div class="p-tab" data-idx="0" data-sec="reel">REEL</div>
+    <div class="p-tab" data-idx="1" data-sec="portfolio">PORTFOLIO</div>
+    <div class="p-tab" data-idx="2" data-sec="blogs">BLOGS</div>
+    <div class="p-tab" data-idx="3" data-sec="about">ABOUT</div>
+    <div class="p-nav-sep"></div>
+    <span id="p-clock">00:00</span>
+    <div id="p-search-btn" title="Search">⌕</div>
+  </nav>
+
+  <!-- Search bar: slides out of the nav pill -->
+  <div id="p-search-pill">
+    <input id="p-search-input" type="text" placeholder="Search…" autocomplete="off" spellcheck="false" />
+    <span id="p-search-count"></span>
+    <div id="p-search-close" title="Close">✕</div>
+  </div>
+  </div>
+
+  <!-- SECTIONS -->
+
+  <!-- REEL (own nav section) -->
+  <div class="p-section" id="p-sec-reel">
+    <div class="p-reel-section">
+      <div class="p-reel-left">
+        <div class="p-reel-title">Demo <br>Reel</div>
+        <div class="p-reel-scroll-hint">
+          <div class="p-reel-arrow"></div>
+          <span>Scroll for portfolio</span>
+        </div>
+      </div>
+      <div class="p-reel-right">
+        <div class="p-reel-frame">
+          <iframe id="p-reel-iframe" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PORTFOLIO (projects only) -->
+  <div class="p-section" id="p-sec-portfolio">
+    <div class="p-projects-section">
+      <div class="p-work-left">
+        <div class="p-work-label">Work</div>
+      </div>
+      <div class="p-work-right">
+        <div class="p-proj-grid" id="p-proj-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOGS -->
+  <div class="p-section" id="p-sec-blogs">
+    <div class="p-blogs-wrap">
+      <div class="p-blogs-left">
+        <div class="p-blogs-label">Blogs</div>
+      </div>
+      <div id="p-blogs-list" class="p-blogs-right"></div>
+    </div>
+  </div>
+
+  <!-- ABOUT (contact details live bottom-left of this page, rendered in the About script below) -->
+  <div class="p-section" id="p-sec-about">
+    <div id="p-about-main">
+      <div class="p-about-wrap" id="p-about-wrap"></div>
+    </div>
+  </div>
+
+  <!-- PROJECT DETAIL OVERLAY — fixed, slides from right, lives outside any transformed parent -->
+  <div id="p-proj-detail">
+    <div class="p-detail-layout">
+      <div class="p-detail-left">
+        <div class="p-detail-proj-nav">
+          <button class="p-proj-nav-btn" id="p-prev-proj">← Prev</button>
+          <button class="p-proj-nav-btn" id="p-next-proj">Next →</button>
+        </div>
+        <div id="p-detail-content">
+          <h2 class="p-detail-title" id="p-detail-title"></h2>
+          <div class="p-detail-meta" id="p-detail-meta"></div>
+          <p class="p-detail-blurb" id="p-detail-blurb"></p>
+          <div class="p-detail-tags" id="p-detail-tags"></div>
+        </div>
+      </div>
+      <div class="p-detail-right">
+        <div class="p-vtabs" id="p-vtabs" hidden></div>
+        <div class="p-hero" id="p-hero"></div>
+        <img class="p-detail-thumb" id="p-detail-thumb" src="" alt="" />
+        <div class="p-stills" id="p-stills"></div>
+      </div>
+    </div>
+    <button class="p-back-btn" id="p-back">← Back to Projects</button>
+  </div>
+
+  <!-- BLOG READER OVERLAY — same shell as the project page -->
+  <div id="p-blog-detail">
+    <div class="p-detail-layout">
+      <div class="p-detail-left">
+        <div class="p-detail-proj-nav">
+          <button class="p-proj-nav-btn" id="p-prev-blog">← Prev</button>
+          <button class="p-proj-nav-btn" id="p-next-blog">Next →</button>
+        </div>
+        <div id="p-bd-content">
+          <h2 class="p-detail-title" id="p-bd-title"></h2>
+          <div class="p-detail-meta" id="p-bd-meta"></div>
+          <p class="p-detail-blurb" id="p-bd-blurb"></p>
+          <div class="p-detail-tags" id="p-bd-tags"></div>
+          <div class="p-bd-toc" id="p-bd-toc"></div>
+        </div>
+      </div>
+      <div class="p-detail-right">
+        <article class="p-bd-article" id="p-bd-article"></article>
+      </div>
+    </div>
+    <nav id="p-bd-bar" aria-label="Jump to an update"><div class="p-bd-bar-row" id="p-bd-bar-row"></div></nav>
+    <button class="p-back-btn" id="p-bd-back">← Back to Blogs</button>
+    <button class="p-back-btn" id="p-bd-top" aria-label="Back to the top of the post">↑ Top</button>
+  </div>
+
+  <!-- Custom cursor elements -->
+  <div id="p-cur-dot"></div>
+  <div id="p-cur-ring"></div>
+  <div id="p-cur-cross">
+    <div class="p-cur-line p-cur-h"></div>
+    <div class="p-cur-line p-cur-v"></div>
+    <div class="p-cur-center"></div>
+  </div>
+  <div id="p-cur-label"></div>
+
+  <script src="js/projects.js"></script>
+  <script src="js/about.js"></script>
+  <script src="js/blogs.js"></script>
+
+  <script>
+  (function () {
+
+    /* ── Settings ── */
+    var HOME_AUTO_MS = 3000;   /* how long Home shows on arrival before it flows into the demo reel by itself. 0 = never auto-advance (scroll / click only) */
+
+    /* BG video */
+    var bg = document.getElementById('p-bg');
+    bg.playbackRate = 0.75;
+    bg.play().catch(function () {});
+
+    /* Clock */
+    function tick() {
+      var n = new Date();
+      document.getElementById('p-clock').textContent =
+        String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0');
+    }
+    tick(); setInterval(tick, 10000);
+
+    /* ── Media + overlay helpers (hoisted: used by show(), goHome(), the project page and the blog reader) ── */
+    var pdClearT = 0, bdClearT = 0;
+    var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+    /* Stop anything playing inside a container the moment its page closes. Iframes can't be paused, so they're blanked. */
+    function pauseMedia(root) {
+      if (!root) return;
+      root.querySelectorAll('video').forEach(function (v) { try { v.pause(); } catch (e) {} });
+      root.querySelectorAll('iframe').forEach(function (f) { f.src = 'about:blank'; });
+    }
+    /* Fully unload (also cancels the network fetch). Called once the slide-out has finished. */
+    function unloadMedia(root) {
+      if (!root) return;
+      root.querySelectorAll('video').forEach(function (v) {
+        try { v.pause(); } catch (e) {}
+        v.removeAttribute('src'); v.load();
+      });
+      root.querySelectorAll('iframe').forEach(function (f) { f.src = 'about:blank'; });
+    }
+    function closeProjDetail() {
+      var d = document.getElementById('p-proj-detail');
+      d.classList.remove('open');
+      pauseMedia(d);
+      clearTimeout(pdClearT);
+      pdClearT = setTimeout(function () {
+        if (d.classList.contains('open')) return;
+        var h = document.getElementById('p-hero');
+        unloadMedia(h); h.innerHTML = '';
+      }, 460);
+    }
+    function closeBlogDetail() {
+      var d = document.getElementById('p-blog-detail');
+      d.classList.remove('open');
+      pauseMedia(d);
+      clearTimeout(bdClearT);
+      bdClearT = setTimeout(function () {
+        if (d.classList.contains('open')) return;
+        var a = document.getElementById('p-bd-article');
+        unloadMedia(a); a.innerHTML = '';
+      }, 460);
+    }
+
+    function fmtDate(s) {           /* '2026-01-10' → 'Jan 10, 2026' (parsed by hand: new Date() would shift the day by timezone) */
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+      return m ? MONTHS[+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1] : (s || '');
+    }
+    function fmtShort(s) {          /* 'Jan 10' */
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+      return m ? MONTHS[+m[2] - 1] + ' ' + (+m[3]) : (s || '');
+    }
+    function blogMeta(b) {          /* 'Jan 10 – Feb 7, 2026 · 5 updates' */
+      var ups = b.updates || [];
+      var ds = [b.date].concat(ups.map(function (u) { return u.date; })).filter(Boolean).sort();
+      var out = '';
+      if (ds.length) {
+        var a = ds[0], z = ds[ds.length - 1];
+        if (a === z) out = fmtDate(a);
+        else {
+          var A = fmtDate(a);
+          if (a.slice(0, 4) === z.slice(0, 4)) A = A.replace(/, \d{4}$/, '');
+          out = A + ' – ' + fmtDate(z);
+        }
+      }
+      if (ups.length) out += (out ? ' · ' : '') + ups.length + (ups.length === 1 ? ' update' : ' updates');
+      return out;
+    }
+
+    /* ── Slide system ── */
+    var SEC  = ['reel','portfolio','blogs','about'];
+    var cur  = -1;
+    var allS = document.querySelectorAll('.p-section');
+    var allT = document.querySelectorAll('.p-tab[data-sec]');
+    var homeBtn  = document.getElementById('p-home-btn');
+    var homeView = document.getElementById('p-home-view');
+
+    function show(sec) {
+      var ni = SEC.indexOf(sec);
+      if (ni < 0) return;
+      stopHomeAuto();
+      closeProjDetail(); closeBlogDetail();
+
+      if (cur >= 0 && SEC[cur] === 'about' && sec !== 'about') {
+        var _ab = document.getElementById('p-sec-about');
+        if (_ab) _ab.scrollTop = 0;
+      }
+      if (cur >= 0 && SEC[cur] === 'reel' && sec !== 'reel') {
+        var _rf = document.getElementById('p-reel-iframe');
+        if (_rf) _rf.src = '';
+      }
+
+      var el = document.getElementById('p-sec-' + sec);
+      allS.forEach(function (s) { s.classList.remove('active'); });
+      el.classList.add('active');
+      el.scrollTop = 0;
+
+      allT.forEach(function (t) { t.classList.remove('active'); t.style.fontWeight = ''; });
+      homeBtn.classList.remove('active'); homeBtn.style.fontWeight = '';
+      var tab = document.querySelector('.p-tab[data-sec="' + sec + '"]');
+      if (tab) { tab.classList.add('active'); tab.style.fontWeight = '700'; }
+
+      homeView.classList.add('hidden');
+
+      if (sec === 'reel') {
+        var rf = document.getElementById('p-reel-iframe');
+        if (!rf.src || rf.src === window.location.href) {
+          rf.src = 'https://player.vimeo.com/video/1226987086?autoplay=1&muted=1';
+        }
+      }
+      cur = ni;
+    }
+
+    function goHome() {
+      stopHomeAuto(); resetReelCta();      /* coming back to Home on purpose: it stays put */
+      allS.forEach(function (s) { s.classList.remove('active'); });
+      allT.forEach(function (t) { t.classList.remove('active'); t.style.fontWeight = ''; });
+      homeBtn.classList.add('active'); homeBtn.style.fontWeight = '700';
+      homeView.classList.remove('hidden');
+      var _rf = document.getElementById('p-reel-iframe');
+      if (_rf) _rf.src = '';
+      closeProjDetail(); closeBlogDetail();
+      cur = -1;
+    }
+
+    document.getElementById('p-nav').addEventListener('click', function (e) {
+      var t = e.target.closest('[data-sec]');
+      if (t) { show(t.dataset.sec); return; }
+      if (e.target.closest('#p-home-btn')) goHome();
+    });
+
+    document.getElementById('p-reel-cta').addEventListener('click', function () {
+      show('reel');
+    });
+
+    /* ── Home → Reel ──
+       Home is a short title card. On arrival it hands over to the reel by itself (no click): the "Demo Reel"
+       pill fills as a countdown and doubles as a skip button, and scrolling down skips too. It only happens
+       on arrival — clicking HOME in the menu later brings you back and it stays put. Any other choice
+       (a menu tab, opening search) cancels it. */
+    var homeAuto = HOME_AUTO_MS > 0, homeTimer = 0, wheelLock = 0;
+    var reelCta = document.getElementById('p-reel-cta');
+
+    function stopHomeAuto() { homeAuto = false; clearTimeout(homeTimer); }
+    function resetReelCta() { reelCta.classList.remove('counting'); }
+    function startHomeAuto() {
+      if (!homeAuto || cur !== -1) return;
+      if (document.hidden) {                         /* opened in a background tab: wait until it's actually looked at */
+        document.addEventListener('visibilitychange', startHomeAuto, { once: true });
+        return;
+      }
+      reelCta.style.setProperty('--auto-ms', HOME_AUTO_MS + 'ms');
+      reelCta.classList.add('counting');
+      homeTimer = setTimeout(function () { if (homeAuto && cur === -1) show('reel'); }, HOME_AUTO_MS);
+    }
+    if (document.readyState === 'complete') startHomeAuto();
+    else window.addEventListener('load', startHomeAuto);
+
+    /* scroll down on Home → reel (same gesture as reel → portfolio). The lock stops one swipe's trailing
+       wheel events from carrying straight on through the reel into the portfolio. */
+    window.addEventListener('wheel', function (e) {
+      if (cur !== -1 || e.deltaY <= 20 || Date.now() < wheelLock) return;
+      if (document.getElementById('p-search-pill').classList.contains('open')) return;
+      wheelLock = Date.now() + 1400;
+      show('reel');
+    }, { passive: true });
+
+    /* ── Projects ── */
+    if (typeof PROJECTS !== 'undefined') {
+      var grid   = document.getElementById('p-proj-grid');
+      var detail = document.getElementById('p-proj-detail');
+      var dThumb = document.getElementById('p-detail-thumb');
+      var stills = document.getElementById('p-stills');
+      var dTitle = document.getElementById('p-detail-title');
+      var dMeta  = document.getElementById('p-detail-meta');
+      var dBlurb = document.getElementById('p-detail-blurb');
+      var dTags  = document.getElementById('p-detail-tags');
+      var prevBtn = document.getElementById('p-prev-proj');
+      var nextBtn = document.getElementById('p-next-proj');
+
+      var sorted = PROJECTS.slice().sort(function (a,b) { return parseInt(b.year)-parseInt(a.year); });
+      var curProjIdx = -1;
+      var content = document.getElementById('p-detail-content');
+      var rightCol = document.querySelector('#p-proj-detail .p-detail-right');
+      var hero  = document.getElementById('p-hero');
+      var vtabs = document.getElementById('p-vtabs');
+
+      /* One <video> in the hero slot. Muted + autoplay so the work is moving the moment the page opens
+         (browsers only allow autoplay when muted; the native controls have the speaker button).
+         Short sims (<= 30s) loop; the 66s Cold Case film plays once. */
+      function mountVideo(src, poster) {
+        unloadMedia(hero); hero.innerHTML = '';
+        var v = document.createElement('video');
+        v.controls = true; v.muted = true; v.autoplay = true; v.playsInline = true;
+        v.preload = 'metadata';
+        if (poster) v.poster = poster;
+        v.addEventListener('loadedmetadata', function () { v.loop = v.duration <= 30; });
+        v.src = src;
+        hero.appendChild(v);
+        var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+      }
+
+      function setContent(proj) {
+        /* videoFile = one local mp4 · videos[] = several (KRACO) · video = YouTube/Vimeo embed URL */
+        var vids = (proj.videos && proj.videos.length) ? proj.videos : (proj.videoFile ? [{ src: proj.videoFile }] : []);
+        var hasMedia = !!(proj.video || vids.length);
+
+        rightCol.scrollTop = 0; detail.scrollTop = 0;     /* desktop: the right column scrolls · phone: the whole page does */
+        unloadMedia(hero); hero.innerHTML = '';
+        vtabs.innerHTML = ''; vtabs.hidden = true;
+
+        if (proj.video) {
+          var fr = document.createElement('iframe');
+          fr.src = proj.video; fr.title = proj.title; fr.allowFullscreen = true;
+          fr.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
+          hero.appendChild(fr);
+        } else if (vids.length) {
+          mountVideo(vids[0].src, proj.thumbnail);
+          if (vids.length > 1) {
+            vids.forEach(function (vd, i) {
+              var tb = document.createElement('button');
+              tb.type = 'button';
+              tb.className = 'p-proj-nav-btn p-vtab' + (i === 0 ? ' active' : '');
+              tb.textContent = vd.label || ('Video ' + (i + 1));
+              tb.addEventListener('click', function () {
+                if (tb.classList.contains('active')) return;
+                vtabs.querySelectorAll('.p-vtab').forEach(function (x) { x.classList.toggle('active', x === tb); });
+                mountVideo(vd.src, i === 0 ? proj.thumbnail : '');
+              });
+              vtabs.appendChild(tb);
+            });
+            vtabs.hidden = false;
+          }
+        }
+
+        /* the thumbnail is only the hero when there's nothing to play (it's the poster otherwise) */
+        dThumb.style.display = hasMedia ? 'none' : '';
+        if (hasMedia) dThumb.removeAttribute('src'); else dThumb.src = proj.thumbnail || '';
+
+        dTitle.textContent = proj.title;
+        dMeta.textContent = proj.category || '';
+        dBlurb.textContent = proj.blurb || '';
+        dTags.innerHTML = '';
+        (proj.tags || []).forEach(function (t) {
+          var s = document.createElement('span');
+          s.className = 'p-detail-tag'; s.textContent = t;
+          dTags.appendChild(s);
+        });
+        stills.innerHTML = '';
+        (proj.content || []).filter(function (c) { return c.type === 'image'; })
+          .forEach(function (c) {
+            var si = document.createElement('img');
+            si.src = c.value; si.loading = 'lazy';
+            stills.appendChild(si);
+          });
+      }
+
+      function openProject(idx, dir) {
+        var proj = sorted[idx];
+        curProjIdx = idx;
+        if (prevBtn) prevBtn.disabled = (idx <= 0);
+        if (nextBtn) nextBtn.disabled = (idx >= sorted.length - 1);
+
+        // First open: no swipe animation
+        if (!detail.classList.contains('open')) {
+          detail.classList.add('open');
+          detail.scrollTop = 0;
+          setContent(proj);
+          return;
+        }
+
+        // Navigating between projects: swipe left col, fade right col
+        var outClass = dir === 'prev' ? 'det-out-right' : 'det-out-left';
+        var inClass  = dir === 'prev' ? 'det-in-left'  : 'det-in-right';
+        content.classList.remove('det-out-left','det-out-right','det-in-left','det-in-right');
+        content.classList.add(outClass);
+        if (rightCol) { rightCol.classList.remove('det-rout','det-rin'); rightCol.classList.add('det-rout'); }
+        setTimeout(function () {
+          content.classList.remove(outClass);
+          setContent(proj);
+          content.classList.add(inClass);
+          if (rightCol) { rightCol.classList.remove('det-rout'); rightCol.classList.add('det-rin'); }
+          setTimeout(function () {
+            content.classList.remove(inClass);
+            if (rightCol) rightCol.classList.remove('det-rin');
+          }, 320);
+        }, 230);
+      }
+
+      sorted.forEach(function (proj, i) {
+        var card = document.createElement('div');
+        card.className = 'p-proj-card';
+
+        var img = document.createElement('img');
+        img.className = 'p-proj-thumb';
+        img.src = proj.thumbnail || '';
+        img.alt = proj.title; img.loading = 'lazy';
+
+        var arrow = document.createElement('span');
+        arrow.className = 'p-proj-card-arrow'; arrow.textContent = '↗';
+
+        var info = document.createElement('div');
+        info.className = 'p-proj-info';
+        info.innerHTML =
+          '<div class="p-proj-title">' + proj.title + '</div>' +
+          '<div class="p-proj-meta">' + proj.category + '</div>';
+
+        card.appendChild(img); card.appendChild(arrow); card.appendChild(info);
+        card.addEventListener('click', function () { openProject(i); });
+        grid.appendChild(card);
+      });
+
+      if (prevBtn) prevBtn.addEventListener('click', function () {
+        if (curProjIdx > 0) openProject(curProjIdx - 1, 'prev');
+      });
+      if (nextBtn) nextBtn.addEventListener('click', function () {
+        if (curProjIdx < sorted.length - 1) openProject(curProjIdx + 1, 'next');
+      });
+
+      document.getElementById('p-back').addEventListener('click', closeProjDetail);
+
+      window._pSorted = sorted;
+      window._pOpenProject = openProject;
+    }
+
+    /* ── About ── */
+    if (typeof ABOUT !== 'undefined') {
+      var wrap = document.getElementById('p-about-wrap');
+      var bioHtml = Array.isArray(ABOUT.bio)
+        ? ABOUT.bio.map(function (p) { return '<p>' + p + '</p>'; }).join('')
+        : '<p>' + (ABOUT.bio||'') + '</p>';
+      wrap.innerHTML =
+        '<div class="p-about-left">' +
+          '<div class="p-about-label">About <br>Me</div>' +
+          '<div class="p-about-loc">' + (ABOUT.location||'') + '</div>' +
+          '<div class="p-about-contacts">' +
+            '<span class="p-about-link">kunsharyaman09@gmail.com</span>' +
+            '<span class="p-about-link">+1 (551)-343 9608</span>' +
+            '<a class="p-about-link" href="assets/resume.pdf" download>Resume<span class="p-about-link-arr">↗</span></a>' +
+            '<a class="p-about-link" href="https://www.linkedin.com/in/kunsh-aryaman-88839a26a/" target="_blank" rel="noopener">LinkedIn<span class="p-about-link-arr">↗</span></a>' +
+          '</div>' +
+        '</div>' +
+        '<img class="p-about-photo" src="' + ABOUT.photo + '" alt="' + ABOUT.name + '" />' +
+        '<div class="p-about-content">' +
+          '<div class="p-about-name">' + ABOUT.name + '</div>' +
+          '<div class="p-about-role">' + ABOUT.role + '</div>' +
+          '<div class="p-about-bio">' + bioHtml + '</div>' +
+        '</div>';
+    }
+
+    /* ── Blogs ── */
+    var bl = document.getElementById('p-blogs-list');
+    if (bl) {
+      if (typeof BLOGS !== 'undefined' && BLOGS.length) {
+
+        /* ── Blog reader: one scrolling page per post (all updates in a row), jump list on the left ── */
+        var bdEl      = document.getElementById('p-blog-detail');
+        var bdLeft    = bdEl.querySelector('.p-detail-left');
+        var bdRight   = bdEl.querySelector('.p-detail-right');
+        var bdContent = document.getElementById('p-bd-content');
+        var bdTitle   = document.getElementById('p-bd-title');
+        var bdMeta    = document.getElementById('p-bd-meta');
+        var bdBlurb   = document.getElementById('p-bd-blurb');
+        var bdTags    = document.getElementById('p-bd-tags');
+        var bdToc     = document.getElementById('p-bd-toc');
+        var bdBar     = document.getElementById('p-bd-bar');       /* phone only: the same chips, fixed under the menu once the real ones have scrolled away */
+        var bdBarRow  = document.getElementById('p-bd-bar-row');
+        var bdTop     = document.getElementById('p-bd-top');       /* phone only: "↑ Top" */
+        var bdArt     = document.getElementById('p-bd-article');
+        var bdPrev    = document.getElementById('p-prev-blog');
+        var bdNext    = document.getElementById('p-next-blog');
+        var curBlogIdx = -1, spyLock = 0;
+
+        /* mark one update as current, in the jump list and (phone) in the strip, and keep its chip in the middle of the strip */
+        function setOn(i) {
+          bdToc.querySelectorAll('.p-bd-toc-item').forEach(function (b, k) { b.classList.toggle('on', k === i); });
+          var cs = bdBarRow.children, moved = false;
+          for (var k = 0; k < cs.length; k++) {
+            if (k === i && !cs[k].classList.contains('on')) moved = true;
+            cs[k].classList.toggle('on', k === i);
+          }
+          if (moved) {
+            var c = cs[i];
+            bdBarRow.scrollTo({ left: Math.max(0, c.offsetLeft - (bdBarRow.clientWidth - c.offsetWidth) / 2), behavior: 'smooth' });
+          }
+        }
+
+        /* Who scrolls? Desktop: only the right column. Phone / small window (≤900px, same breakpoint as the CSS): the
+           whole overlay is one page, so the overlay scrolls and `top` is how far down the nav pill reaches
+           (plus the chip strip, when the post has one, so a jumped-to heading lands below it). */
+        var PHONE_MQ = window.matchMedia('(max-width: 900px)');
+        function sc()     { return PHONE_MQ.matches ? bdEl : bdRight; }
+        function topOff() {
+          if (!PHONE_MQ.matches) return 86;
+          return bdBar.classList.contains('has') ? Math.round(bdBarRow.getBoundingClientRect().bottom) + 12 : 76;
+        }
+
+        /* highlight the jump-list item for whichever update is at the top of the page */
+        function spy() {
+          if (Date.now() < spyLock) return;
+          var secs = bdArt.children;
+          if (secs.length < 2) return;
+          var s = sc(), rt = s.getBoundingClientRect().top, lim = topOff() + 140, act = 0;
+          for (var i = 0; i < secs.length; i++) {
+            if (secs[i].getBoundingClientRect().top - rt <= lim) act = i;
+          }
+          if (s.scrollTop + s.clientHeight >= s.scrollHeight - 4) act = secs.length - 1;
+          setOn(act);
+        }
+
+        /* phone: the strip appears once the real chips have scrolled up to where it sits (so it takes over seamlessly);
+           "↑ Top" appears once the post is a little way down. Desktop never shows either (they're display:none there). */
+        function syncBar() {
+          var phone = PHONE_MQ.matches;
+          var past = phone && bdBar.classList.contains('has') &&
+                     bdToc.getBoundingClientRect().top <= bdBarRow.getBoundingClientRect().top;
+          bdBar.classList.toggle('show', past);
+          bdTop.classList.toggle('show', phone && bdEl.scrollTop > 240);
+        }
+        function onBdScroll() { syncBar(); spy(); }
+        bdRight.addEventListener('scroll', onBdScroll, { passive: true });
+        bdEl.addEventListener('scroll', onBdScroll, { passive: true });
+        window.addEventListener('resize', syncBar);        /* rotating the phone moves where the chips sit */
+
+        /* Images/videos above a scroll target are still loading right after a post opens, and each one that
+           finishes pushes the target further down. For ~2.5s re-align whenever media loads, and stop the moment
+           the reader scrolls on their own. */
+        var pinStop = null;
+        function pin(realign) {
+          if (pinStop) pinStop();
+          var done = false, evs = ['wheel', 'touchstart', 'mousedown'];
+          var t = setTimeout(stop, 2500);
+          function again() { if (!done) realign(); }
+          function stop() {
+            if (done) return;
+            done = true; clearTimeout(t); pinStop = null;
+            bdArt.removeEventListener('load', again, true);
+            bdArt.removeEventListener('loadedmetadata', again, true);
+            evs.forEach(function (ev) { bdEl.removeEventListener(ev, stop); });
+            document.removeEventListener('keydown', stop);
+          }
+          bdArt.addEventListener('load', again, true);            /* media events don't bubble: capture them */
+          bdArt.addEventListener('loadedmetadata', again, true);
+          evs.forEach(function (ev) { bdEl.addEventListener(ev, stop, { passive: true }); });   /* bdEl contains whichever element scrolls */
+          document.addEventListener('keydown', stop);
+          pinStop = stop;
+        }
+
+        function secTop(i) {
+          var s = sc(), sec = bdArt.children[i];
+          if (!sec) return s.scrollTop;             /* post was swapped/closed meanwhile: leave the scroll alone */
+          return s.scrollTop + sec.getBoundingClientRect().top - s.getBoundingClientRect().top - topOff();
+        }
+        function goUpdate(i) {
+          if (!bdArt.children[i]) return;
+          spyLock = Date.now() + 800;   /* let the smooth scroll finish without the spy fighting the click */
+          setOn(i);
+          sc().scrollTo({ top: Math.max(0, secTop(i)), behavior: 'smooth' });
+          pin(function () { sc().scrollTop = Math.max(0, secTop(i)); });
+        }
+        /* used by search: bring a highlighted word to the middle of the screen and keep it there while media loads */
+        window._bPinTo = function (el) {
+          el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          pin(function () { if (el.isConnected) el.scrollIntoView({ block: 'center' }); });
+        };
+
+        function renderBlog(b) {
+          if (pinStop) pinStop();
+          bdRight.scrollTop = 0; bdLeft.scrollTop = 0; bdEl.scrollTop = 0;
+          bdTitle.textContent = b.title || '';
+          bdMeta.textContent = blogMeta(b);
+          bdBlurb.innerHTML = b.excerpt || '';
+          bdBlurb.style.display = b.excerpt ? '' : 'none';
+          bdTags.innerHTML = '';
+          (b.tags || []).forEach(function (t) {
+            var s = document.createElement('span');
+            s.className = 'p-detail-tag'; s.textContent = t;
+            bdTags.appendChild(s);
+          });
+
+          unloadMedia(bdArt); bdArt.innerHTML = '';
+          var ups = b.updates || [];
+          if (ups.length) {
+            ups.forEach(function (u) {
+              var sec  = document.createElement('section'); sec.className = 'p-bu';
+              var head = document.createElement('header');  head.className = 'p-bu-head';
+              var h = document.createElement('h3'); h.className = 'p-bu-label'; h.textContent = u.label || '';
+              head.appendChild(h);
+              if (u.date) {
+                var dt = document.createElement('span'); dt.className = 'p-bu-date'; dt.textContent = fmtDate(u.date);
+                head.appendChild(dt);
+              }
+              sec.appendChild(head);
+              if (u.excerpt) {
+                var lede = document.createElement('p'); lede.className = 'p-bu-lede'; lede.innerHTML = u.excerpt;
+                sec.appendChild(lede);
+              }
+              var body = document.createElement('div'); body.className = 'p-bu-body'; body.innerHTML = u.content || '';
+              sec.appendChild(body);
+              bdArt.appendChild(sec);
+            });
+          } else {                                  /* a regular post: just b.content */
+            var one = document.createElement('section'); one.className = 'p-bu';
+            var ob = document.createElement('div'); ob.className = 'p-bu-body'; ob.innerHTML = b.content || '';
+            one.appendChild(ob); bdArt.appendChild(one);
+          }
+
+          bdToc.innerHTML = ''; bdBarRow.innerHTML = ''; bdBarRow.scrollLeft = 0;
+          bdBar.classList.toggle('has', ups.length > 1);
+          if (ups.length > 1) {
+            var lab = document.createElement('div');
+            lab.className = 'p-bd-toc-label'; lab.textContent = 'Updates';
+            bdToc.appendChild(lab);
+            ups.forEach(function (u, i) {
+              bdToc.appendChild(mkChip(u, i));
+              bdBarRow.appendChild(mkChip(u, i));      /* the phone strip: same chips again */
+            });
+          }
+          syncBar();
+        }
+        function mkChip(u, i) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'p-bd-toc-item' + (i === 0 ? ' on' : '');
+          var a = document.createElement('span'); a.textContent = u.label || ('Update ' + (i + 1));
+          var c = document.createElement('span'); c.className = 'd'; c.textContent = fmtShort(u.date);
+          btn.appendChild(a); btn.appendChild(c);
+          btn.addEventListener('click', function () { goUpdate(i); });
+          return btn;
+        }
+
+        function openBlog(idx, dir) {
+          var b = BLOGS[idx];
+          if (!b) return;
+          curBlogIdx = idx;
+          bdPrev.disabled = (idx <= 0);
+          bdNext.disabled = (idx >= BLOGS.length - 1);
+          clearTimeout(bdClearT);
+
+          if (!bdEl.classList.contains('open')) {     /* first open: just slide in */
+            renderBlog(b);
+            bdEl.classList.add('open');
+            return;
+          }
+          /* switching posts: same swipe (left col) + fade (right col) as the project pages */
+          var outClass = dir === 'prev' ? 'det-out-right' : 'det-out-left';
+          var inClass  = dir === 'prev' ? 'det-in-left'  : 'det-in-right';
+          bdContent.classList.remove('det-out-left','det-out-right','det-in-left','det-in-right');
+          bdContent.classList.add(outClass);
+          bdRight.classList.remove('det-rout','det-rin'); bdRight.classList.add('det-rout');
+          setTimeout(function () {
+            bdContent.classList.remove(outClass);
+            renderBlog(b);
+            bdContent.classList.add(inClass);
+            bdRight.classList.remove('det-rout'); bdRight.classList.add('det-rin');
+            setTimeout(function () { bdContent.classList.remove(inClass); bdRight.classList.remove('det-rin'); }, 320);
+          }, 230);
+        }
+
+        bdPrev.addEventListener('click', function () { if (curBlogIdx > 0) openBlog(curBlogIdx - 1, 'prev'); });
+        bdNext.addEventListener('click', function () { if (curBlogIdx < BLOGS.length - 1) openBlog(curBlogIdx + 1, 'next'); });
+        document.getElementById('p-bd-back').addEventListener('click', closeBlogDetail);
+        bdTop.addEventListener('click', function () {
+          if (pinStop) pinStop();                  /* don't let a late-loading video pull the page back down */
+          spyLock = Date.now() + 800;
+          setOn(0);
+          sc().scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        window._bOpenBlog = openBlog;
+        window._bCurBlog  = function () { return curBlogIdx; };
+
+        /* ── List ── */
+        BLOGS.forEach(function (b, bi) {
+          var d = document.createElement('div');
+          d.className = 'p-blog-entry';
+          d.setAttribute('data-blog-idx', bi);
+          var tagsHtml = (b.tags||[]).map(function (t) {
+            return '<span class="p-detail-tag">' + t + '</span>';
+          }).join('');
+          d.innerHTML =
+            '<div class="p-blog-title">' + b.title + '<span class="p-blog-read-arr">↗</span></div>' +
+            '<div class="p-blog-meta">' + blogMeta(b) + '</div>' +
+            (b.excerpt ? '<div class="p-blog-excerpt">' + b.excerpt + '</div>' : '') +
+            (tagsHtml ? '<div class="p-detail-tags" style="margin-top:10px">' + tagsHtml + '</div>' : '');
+          d.addEventListener('click', function () { openBlog(bi); });
+          bl.appendChild(d);
+        });
+      } else {
+        bl.innerHTML = '<p style="font-family:var(--f-base);font-size:15px;color:rgba(255,255,255,0.3)">No blog entries yet.</p>';
+      }
+    }
+
+    /* ── Search ── */
+    var sp   = document.getElementById('p-search-pill');
+    var si   = document.getElementById('p-search-input');
+    var sc   = document.getElementById('p-search-count');
+    var sbtn = document.getElementById('p-search-btn');
+    var idx = null, matches = [], mPos = -1, lastQ = '';
+
+    /* Wrap every occurrence of the term inside a container in <mark>, then fade it out */
+    var _shMarks = [], _shT1 = 0, _shT2 = 0;
+
+    function _clearHighlights() {
+      clearTimeout(_shT1); clearTimeout(_shT2);
+      var parents = [];
+      _shMarks.forEach(function (m) {
+        var p = m.parentNode;
+        if (!p) return;
+        p.replaceChild(document.createTextNode(m.textContent), m);
+        if (parents.indexOf(p) < 0) parents.push(p);
+      });
+      parents.forEach(function (p) { p.normalize(); });
+      _shMarks = [];
+    }
+
+    function _highlightIn(container, term, scroll) {
+      _clearHighlights();
+      if (!container || !term) return 0;
+      var lower = term.toLowerCase();
+      var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (n) {
+          var p = n.parentNode, tag = p && p.nodeName;
+          if (tag === 'SCRIPT' || tag === 'STYLE') return NodeFilter.FILTER_REJECT;
+          if (p && p.closest && p.closest('#p-bd-bar')) return NodeFilter.FILTER_REJECT;   /* the phone chip strip only repeats the jump list: no second highlight there */
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var nodes = [], n;
+      while ((n = walker.nextNode())) {
+        if (n.nodeValue.toLowerCase().indexOf(lower) !== -1) nodes.push(n);
+      }
+      nodes.forEach(function (node) {
+        var text = node.nodeValue, low = text.toLowerCase(), pos = 0, at;
+        var frag = document.createDocumentFragment();
+        while ((at = low.indexOf(lower, pos)) !== -1) {
+          if (at > pos) frag.appendChild(document.createTextNode(text.slice(pos, at)));
+          var mk = document.createElement('mark');
+          mk.className = 'p-sh';
+          mk.textContent = text.slice(at, at + lower.length);
+          frag.appendChild(mk);
+          _shMarks.push(mk);
+          pos = at + lower.length;
+        }
+        if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+        node.parentNode.replaceChild(frag, node);
+      });
+      if (!_shMarks.length) return 0;
+      if (scroll) _shMarks[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+      _shT1 = setTimeout(function () {
+        _shMarks.forEach(function (m) { m.classList.add('off'); });
+        _shT2 = setTimeout(_clearHighlights, 1400);
+      }, 2000);
+      return _shMarks.length;
+    }
+
+    function _flash(el) {
+      if (!el) return;
+      el.classList.remove('p-sh-flash');
+      void el.offsetWidth;
+      el.classList.add('p-sh-flash');
+      setTimeout(function () { el.classList.remove('p-sh-flash'); }, 2800);
+    }
+
+    /* Inert parse so <img>/<video> inside blog HTML never load while indexing */
+    function _plain(html) {
+      return new DOMParser().parseFromString(html || '', 'text/html')
+        .body.textContent.replace(/\s+/g, ' ').trim();
+    }
+
+    function _openProjectByTitle(title, q) {
+      var list = window._pSorted, openFn = window._pOpenProject;
+      if (!list || !openFn) return;
+      for (var j = 0; j < list.length; j++) {
+        if (list[j].title === title) {
+          openFn(j, 'next');
+          setTimeout(function () {
+            if (!_highlightIn(document.getElementById('p-proj-detail'), q, false)) _flash(document.getElementById('p-detail-content'));
+          }, 350);
+          return;
+        }
+      }
+    }
+
+    /* One entry per page you can land on; `go` navigates and highlights */
+    function buildIdx() {
+      var r = [];
+
+      if (typeof PROJECTS !== 'undefined') {
+        PROJECTS.forEach(function (p) {
+          var parts = [p.title, p.category, p.blurb, (p.tags || []).join(' ')];
+          (p.content || []).forEach(function (c) { if (c.type !== 'image') parts.push(_plain(c.value)); });
+          r.push({
+            title: p.title,
+            text: parts.join(' ').toLowerCase(),
+            go: function (q) {
+              var det = document.getElementById('p-proj-detail');
+              if (SEC[cur] === 'portfolio' && det.classList.contains('open')) {
+                _openProjectByTitle(p.title, q);
+              } else {
+                show('portfolio');
+                setTimeout(function () { _openProjectByTitle(p.title, q); }, 400);
+              }
+            }
+          });
+        });
+      }
+
+      if (typeof BLOGS !== 'undefined') {
+        BLOGS.forEach(function (b, bi) {
+          /* includes the dates as they're displayed ("Jan 10") so a highlight can actually land on them */
+          var parts = [b.title, b.date, blogMeta(b), b.excerpt, (b.tags || []).join(' '), _plain(b.content)];
+          (b.updates || []).forEach(function (u) { parts.push(u.label, u.date, fmtDate(u.date), u.excerpt, _plain(u.content)); });
+          r.push({
+            title: b.title,
+            text: parts.join(' ').toLowerCase(),
+            go: function (q) {
+              var open = window._bOpenBlog;
+              if (!open) return;
+              /* once the post is on screen: highlight in it, scroll to the first hit in the body, else flash the left column */
+              function land() {
+                setTimeout(function () {
+                  var det = document.getElementById('p-blog-detail');
+                  if (!_highlightIn(det, q, false)) { _flash(document.getElementById('p-bd-content')); return; }
+                  var m = det.querySelector('#p-bd-article mark.p-sh');
+                  if (m) window._bPinTo(m);
+                }, 350);
+              }
+              var det0 = document.getElementById('p-blog-detail');
+              if (SEC[cur] === 'blogs' && det0.classList.contains('open')) {
+                open(bi, bi >= window._bCurBlog() ? 'next' : 'prev');
+                land();
+              } else {
+                show('blogs');
+                setTimeout(function () { open(bi); land(); }, 400);
+              }
+            }
+          });
+        });
+      }
+
+      if (typeof ABOUT !== 'undefined') {
+        r.push({
+          title: ABOUT.name + ' — About',
+          text: (document.getElementById('p-about-wrap').textContent + ' contact').replace(/\s+/g, ' ').toLowerCase(),
+          go: function (q) {
+            show('about');
+            setTimeout(function () { _highlightIn(document.getElementById('p-sec-about'), q, true); }, 420);
+          }
+        });
+      }
+      return r;
+    }
+
+    function runMatches(q) {
+      if (!idx) idx = buildIdx();
+      lastQ = q.trim().toLowerCase();
+      mPos = -1;
+      if (lastQ.length < 2) { matches = []; return; }
+      var hits = idx.filter(function (e) { return e.text.indexOf(lastQ) !== -1; });
+      var inTitle = hits.filter(function (e) { return e.title.toLowerCase().indexOf(lastQ) !== -1; });
+      matches = inTitle.concat(hits.filter(function (e) { return inTitle.indexOf(e) < 0; }));
+    }
+
+    function renderCount() {
+      var n = matches.length;
+      if (lastQ.length < 2) sc.textContent = '';
+      else if (!n) sc.textContent = 'No results';
+      else sc.textContent = (mPos < 0 ? n + (n === 1 ? ' result' : ' results') : (mPos + 1) + ' / ' + n) + ' · ↵';
+    }
+
+    /* Enter = jump to the next page the term appears on, Shift+Enter = previous */
+    function step(dir) {
+      if (!matches.length) return;
+      mPos = mPos < 0
+        ? (dir > 0 ? 0 : matches.length - 1)
+        : (mPos + dir + matches.length) % matches.length;
+      matches[mPos].go(lastQ);
+      renderCount();
+    }
+
+    function openS() {
+      stopHomeAuto(); resetReelCta();      /* searching = they've taken over: don't whisk them off to the reel */
+      if (!idx) idx = buildIdx();
+      sp.classList.add('open'); sbtn.classList.add('active');
+      si.focus({ preventScroll: true }); si.select();
+    }
+    function closeS() {
+      sp.classList.remove('open'); sbtn.classList.remove('active');
+      si.blur();
+    }
+
+    sbtn.addEventListener('click', function () { sp.classList.contains('open') ? closeS() : openS(); });
+    document.getElementById('p-search-close').addEventListener('click', closeS);
+    si.addEventListener('input', function () { runMatches(si.value); renderCount(); });
+    si.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); step(e.shiftKey ? -1 : 1); }
+    });
+    document.addEventListener('mousedown', function (e) {
+      if (sp.classList.contains('open') && !e.target.closest('#p-search-pill, #p-search-btn')) closeS();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && sp.classList.contains('open')) closeS();
+    });
+
+
+    /* ── Reel page: scroll down → portfolio ── */
+    (function () {
+      var reelPage = document.getElementById('p-sec-reel');
+      if (!reelPage) return;
+      var debounce = false;
+      reelPage.addEventListener('wheel', function (e) {
+        if (e.deltaY > 20 && !debounce && Date.now() >= wheelLock) {
+          debounce = true;
+          show('portfolio');
+          setTimeout(function () { debounce = false; }, 1200);
+        }
+      }, { passive: true });
+
+      /* the "Scroll for portfolio" line is also a button (the way down on a phone, where there is no wheel) */
+      var hint = reelPage.querySelector('.p-reel-scroll-hint');
+      if (hint) hint.addEventListener('click', function () { show('portfolio'); });
+    }());
+
+    /* ── Touch: a quick flick up = what scrolling down is with a mouse (Home → reel, reel → portfolio) ── */
+    (function () {
+      var x0 = 0, y0 = 0, t0 = 0, one = false;
+      window.addEventListener('touchstart', function (e) {
+        one = e.touches.length === 1;
+        if (one) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }
+      }, { passive: true });
+      window.addEventListener('touchend', function (e) {
+        if (!one) return;
+        one = false;
+        var t = e.changedTouches[0], dy = y0 - t.clientY, dx = Math.abs(t.clientX - x0);
+        if (dy < 70 || dx > dy * 0.6 || Date.now() - t0 > 800) return;      /* deliberate, mostly vertical, quick */
+        if (document.getElementById('p-search-pill').classList.contains('open')) return;
+        if (cur === -1) { show('reel'); return; }
+        if (SEC[cur] !== 'reel') return;
+        var s = document.getElementById('p-sec-reel');                       /* only once the reel page has nothing left to scroll */
+        if (s.scrollTop + s.clientHeight >= s.scrollHeight - 2) show('portfolio');
+      }, { passive: true });
+    }());
+
+    /* ── Custom cursor ── */
+    (function () {
+      var mx = 0, my = 0, rx = 0, ry = 0, curMode = 'off';
+      var dot   = document.getElementById('p-cur-dot');
+      var ring  = document.getElementById('p-cur-ring');
+      var cross = document.getElementById('p-cur-cross');
+      var lbl   = document.getElementById('p-cur-label');
+
+      function moveTo(el, x, y) { if (el) { el.style.left=x+'px'; el.style.top=y+'px'; } }
+
+      document.addEventListener('mousemove', function (e) {
+        mx = e.clientX; my = e.clientY;
+        moveTo(dot, mx, my); moveTo(cross, mx, my); moveTo(lbl, mx, my);
+      });
+
+      (function animRing() {
+        rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+        moveTo(ring, rx, ry);
+        requestAnimationFrame(animRing);
+      }());
+
+      function dotBase() { return curMode === 'dot' ? '9px' : '5px'; }
+      function dotHover() { return curMode === 'dot' ? '13px' : '8px'; }
+
+      document.addEventListener('mouseover', function (e) {
+        var t = e.target.closest('a,button,.p-proj-card,.p-blog-entry,.p-tab,.p-proj-nav-btn');
+        if (!t) return;
+        if (ring) { ring.style.width='52px'; ring.style.height='52px'; ring.style.borderColor='rgba(12,120,21,0.6)'; }
+        if (dot) { dot.style.width=dotHover(); dot.style.height=dotHover(); }
+        if (lbl && curMode === 'text') {
+          lbl.style.opacity = '1';
+          lbl.textContent = t.classList.contains('p-proj-card') ? 'VIEW' : '↗';
+        }
+      });
+      document.addEventListener('mouseout', function (e) {
+        var t = e.target.closest('a,button,.p-proj-card,.p-blog-entry,.p-tab,.p-proj-nav-btn');
+        if (!t) return;
+        if (ring) { ring.style.width='36px'; ring.style.height='36px'; ring.style.borderColor='rgba(255,255,255,0.4)'; }
+        if (dot) { dot.style.width=dotBase(); dot.style.height=dotBase(); dot.style.background='#fff'; }
+        if (lbl) lbl.style.opacity = '0';
+      });
+
+      function setMode(m) {
+        curMode = m;
+        document.body.className = document.body.className.replace(/\bcursor-\S+/g,'').trim();
+        if (m !== 'off') document.body.classList.add('cursor-' + m);
+        if (dot) { dot.style.width=dotBase(); dot.style.height=dotBase(); dot.style.background='#fff'; }
+      }
+      setMode('dot');
+    }());
+
+  }());
+  </script>
+</body>
+</html>
