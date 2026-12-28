@@ -34,7 +34,7 @@ const ABOUT = {
 
   links: [
     { label: "EMAIL ✉",     href: "mailto:kunsharyaman09@gmail.com" },
-    { label: "LINKEDIN ↗",  href: "https://www.linkedin.com/in/kunsh-aryaman-88839a26a/", external: true },
+    { label: "LINKEDIN ↗",  href: "https://www.linkedin.com/in/kunsharyaman/", external: true },
     { label: "INSTAGRAM ↗", href: "https://www.instagram.com/kunshsart/",                 external: true }
   ]
 
